@@ -52,10 +52,16 @@ check_docker() {
 # Check if docker-entrypoint.sh exists
 check_entry_point() {
   if [ ! -f "./blockchain_api/docker-entrypoint.sh" ]; then
-    log "ERROR" "docker-entrypoint.sh not found in blockchain_api directory. Make sure you're in the correct directory."
+    log "ERROR" "docker-entrypoint.sh not found in BLOCKCHAIN_API directory. Make sure you're in the correct directory."
     exit 1
   fi
-  log "INFO" "docker-entrypoint.sh found in blockchain_api directory."
+  log "INFO" "docker-entrypoint.sh found in BLOCKCHAIN_API directory."
+
+  if [ ! -f "./database/docker-entrypoint.sh" ]; then
+    log "ERROR" "docker-entrypoint.sh not found in DATABASE directory. Make sure you're in the correct directory."
+    exit 1
+  fi
+  log "INFO" "docker-entrypoint.sh found in DATABASE directory."
 }
 
 # Clean up function to handle script termination
@@ -108,5 +114,7 @@ main() {
 }
 
 # Execution
-pnpm install
+cd blockchain_api && pnpm install
+cd ../database && pnpm install
+cd ../
 main

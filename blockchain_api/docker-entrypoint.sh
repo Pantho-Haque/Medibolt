@@ -1,4 +1,4 @@
-echo "blobkchain api"
+echo "stgarting blockchain api Server"
 echo "Installing dependencies..."
 pnpm install
 

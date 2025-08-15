@@ -1,0 +1,21 @@
+{
+  "name": "database_api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "nodemon start app.js",
+    "db:migrate": "node drivers/migrate.js",
+    "db:seed": "node drivers/seed.js",
+    "db:drop": "node drivers/drop-table.js",
+    "db:reset": "node drivers/reset.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "nodemon": "^2.0.20",
+    "validator": "^13.9.0",
+    "kysely": "0.28.3",
+    "pg": "8.16.3"
+  }
+}

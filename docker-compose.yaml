@@ -20,11 +20,35 @@ services:
         target: /blockchain_api/node_modules
         type: volume
     depends_on:
+      - database
+    
+  database:
+    container_name: database
+    image: database
+    build: ./database
+    working_dir: /database
+    ports:
+      - target: 5000
+        published: 12000
+        protocol: tcp
+    command: sh docker-entrypoint.sh
+    environment:
+      - DATABASE_URL=postgresql://username:password@postgres_db_container:5432/mydb
+      - RUN_DB_OPERATIONS=true
+    volumes:
+      - source: ./database
+        target: /database
+        type: bind
+
+      - source: database
+        target: /database/node_modules
+        type: volume
+    depends_on:
       - postgres_db_container
     
   postgres_db_container:
     image: postgres:16-alpine
-    container_name: postgres
+    container_name: postgres_db_container
     environment:
       POSTGRES_USER: username
       POSTGRES_PASSWORD: password
@@ -36,4 +60,5 @@ services:
 
 volumes:
   blockchain_api:
+  database:
   postgres_data:
