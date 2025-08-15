@@ -1,0 +1,39 @@
+services:
+  blockchainApi:
+    container_name: blockchain_api
+    image: blockchain_api
+    build: ./blockchain_api
+    working_dir: /blockchain_api
+    ports:
+      - target: 5000
+        published: 17001
+        protocol: tcp
+    command: sh docker-entrypoint.sh
+    environment:
+      - DATABASE_URL=postgresql://username:password@db:5432/mydb
+    volumes:
+      - source: ./blockchain_api
+        target: /blockchain_api
+        type: bind
+
+      - source: blockchain_api
+        target: /blockchain_api/node_modules
+        type: volume
+    depends_on:
+      - postgres_db_container
+    
+  postgres_db_container:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  blockchain_api:
+  postgres_data:
