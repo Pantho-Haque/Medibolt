@@ -10,7 +10,7 @@ services:
         protocol: tcp
     command: sh docker-entrypoint.sh
     environment:
-      - DATABASE_URL=postgresql://username:password@db:5432/mydb
+      - DATABASE_URL=http://database:5000
     volumes:
       - source: ./blockchain_api
         target: /blockchain_api
@@ -22,6 +22,29 @@ services:
     depends_on:
       - database
     
+  backendApi:
+    container_name: backend_api
+    image: backend_api
+    build: ./backend
+    working_dir: /backend
+    ports:
+      - target: 5000
+        published: 16000
+        protocol: tcp
+    command: sh docker-entrypoint.sh
+    environment:
+      - DATABASE_URL=http://database:5000
+    volumes:
+      - source: ./backend
+        target: /backend
+        type: bind
+
+      - source: backend
+        target: /backend/node_modules
+        type: volume
+    depends_on:
+      - database
+
   database:
     container_name: database
     image: database
@@ -59,7 +82,24 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  ipfs_server:
+    container_name: ipfs_server
+    image: ipfs/kubo:latest
+    ports:
+      - "4001:4001"     # P2P swarm port
+      - "5001:5001"     # API port  
+      - "8080:8080"     # Gateway port
+    volumes:
+      - ipfs_data:/data/ipfs
+      - ipfs_staging:/export
+    environment:
+      - IPFS_PROFILE=server
+      - IPFS_PATH=/data/ipfs
+    
 volumes:
   blockchain_api:
+  backend:
   database:
   postgres_data:
+  ipfs_data:
+  ipfs_staging:

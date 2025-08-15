@@ -4,12 +4,11 @@ import { db } from "./db.js";
 
 export async function dropAllTables() {
   try {
-    // Get all migration files and run their down functions
     const migrationsDirectory = path.join(process.cwd(), "migrations");
     const migrationFiles = readdirSync(migrationsDirectory)
       .filter((file) => file.endsWith(".js"))
       .sort()
-      .reverse(); // Reverse order for dropping
+      .reverse(); 
 
     for (const file of migrationFiles) {
       try {
