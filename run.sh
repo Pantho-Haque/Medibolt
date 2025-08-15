@@ -51,17 +51,14 @@ check_docker() {
 
 # Check if docker-entrypoint.sh exists
 check_entry_point() {
-  if [ ! -f "./blockchain_api/docker-entrypoint.sh" ]; then
-    log "ERROR" "docker-entrypoint.sh not found in BLOCKCHAIN_API directory. Make sure you're in the correct directory."
-    exit 1
-  fi
-  log "INFO" "docker-entrypoint.sh found in BLOCKCHAIN_API directory."
-
-  if [ ! -f "./database/docker-entrypoint.sh" ]; then
-    log "ERROR" "docker-entrypoint.sh not found in DATABASE directory. Make sure you're in the correct directory."
-    exit 1
-  fi
-  log "INFO" "docker-entrypoint.sh found in DATABASE directory."
+  for service in blockchain_api database; do
+    service_upper=$(echo "$service" | tr '[:lower:]' '[:upper:]')
+    if [ ! -f "./${service}/docker-entrypoint.sh" ]; then
+      log "ERROR" "docker-entrypoint.sh not found in ${service_upper} directory. Make sure you're in the correct directory."
+      exit 1
+    fi
+    log "INFO" "docker-entrypoint.sh found in ${service_upper} directory."
+  done
 }
 
 # Clean up function to handle script termination
@@ -114,7 +111,21 @@ main() {
 }
 
 # Execution
-cd blockchain_api && pnpm install
-cd ../database && pnpm install
-cd ../
+log "INFO" "Installing dependencies in all services..."
+
+for service_dir in */; do
+  service_name=$(basename "$service_dir")
+  
+  if [ -f "${service_dir}package.json" ]; then
+    log "INFO" "Installing dependencies for ${service_name}..."
+    (cd "$service_dir" && pnpm install) || {
+      log "ERROR" "Failed to install dependencies for ${service_name}"
+      exit 1
+    }
+  else
+    log "INFO" "No package.json found in ${service_name}, skipping..."
+  fi
+done
+
+log "INFO" "All dependencies installed successfully"
 main
