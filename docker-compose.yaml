@@ -6,7 +6,7 @@ services:
     working_dir: /blockchain_api
     ports:
       - target: 5000
-        published: 17001
+        published: 17000
         protocol: tcp
     command: sh docker-entrypoint.sh
     environment:
@@ -34,6 +34,10 @@ services:
     command: sh docker-entrypoint.sh
     environment:
       - DATABASE_URL=http://database:5000
+      - BLOCKCHAIN_API_URL=http://blockchain_api:5000
+      - IPFS_API_URL=http://ipfs_server:5001
+      - AUTH_HEADER_BLOCKCHAIN=pantho
+      - AUTH_HEADER_DATABASE=pantho
     volumes:
       - source: ./backend
         target: /backend
@@ -57,7 +61,7 @@ services:
     command: sh docker-entrypoint.sh
     environment:
       - DATABASE_URL=postgresql://username:password@postgres_db_container:5432/mydb
-      - RUN_DB_MIGRATE=false
+      - RUN_DB_MIGRATE=true
       - RUN_DB_SEED=false
     volumes:
       - source: ./database

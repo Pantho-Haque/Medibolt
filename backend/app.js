@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 
 
-// const route = require("./routes/route.js");
+const route = require("./routes/routes.js");
 
 
 const app = express();
@@ -10,7 +10,7 @@ const app = express();
 app.use(express.json());
 app.use(cors({ origin: true, credentials: true }));
 
-// app.use(route);
+app.use(route);
 // app.use(globalErrorHandler);
 
 module.exports = app;
