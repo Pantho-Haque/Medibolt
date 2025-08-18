@@ -1,11 +1,11 @@
-const express = require("express");
-const {
+import express from "express";
+import {
   ValidateSignUpData,
-  signup,
-} = require("../controllers/Auth/SignupController");
+  Signup,
+} from "../controllers/Auth/SignupController.js";
 const Router = express.Router();
 
-Router.post("/signup", ValidateSignUpData, signup);
+Router.post("/signup", ValidateSignUpData, Signup);
 
 // Router.post("/login", userController.ValidateLogInData, userController.LogIn);
 
@@ -19,4 +19,4 @@ Router.get("/profile", (req, res) => {
   });
 });
 
-module.exports = Router;
+export default Router;

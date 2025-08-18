@@ -1,8 +1,8 @@
-const express = require("express");
-const cors = require("cors");
+import express from "express";
+import cors from "cors";
 
 
-const route = require("./routes/routes.js");
+import route from "./routes/routes.js";
 
 
 const app = express();
@@ -13,4 +13,4 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(route);
 // app.use(globalErrorHandler);
 
-module.exports = app;
+export default app;

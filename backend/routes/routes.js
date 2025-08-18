@@ -1,5 +1,5 @@
-const express = require("express");
-const authRouter = require("./authRouter");
+import express from "express";
+import authRouter from "./authRouter.js";
 
 const router = express.Router();
 
@@ -20,4 +20,4 @@ router.use("*", (req, res, next) => {
   })
 });
 
-module.exports = router;
+export default router;

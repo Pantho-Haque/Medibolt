@@ -1,6 +1,15 @@
 import isEmailValid from "../../utils/isEmailValid.js";
 import requestDriver from "../../helpers/requestDriver.js";
-import { UnprocessableEntityError, ResposeNotSuccessError, InternalServerError } from "../../utils/ErrorResponse.js";
+import {
+  UnprocessableEntityError,
+  ResposeNotSuccessError,
+  InternalServerError,
+} from "../../utils/ErrorResponse.js";
+import {
+  generateSeedBuffer,
+  generateKeyPairFromSeed,
+} from "../../services/KeyGenerationService.js";
+import { createSession } from "../../services/SessionService.js";
 
 export function ValidateSignUpData(req, res, next) {
   try {
@@ -19,15 +28,25 @@ export function ValidateSignUpData(req, res, next) {
       password: req.body.password,
     };
   } catch (error) {
-    return UnprocessableEntityError(res,error);
+    return UnprocessableEntityError(res, error);
   }
 
   next();
 }
 
-export async function signup(req, res) {
+export async function Signup(req, res) {
   try {
     const processedUser = req.processedUser;
+
+    const { seedBuffer, salt } = generateSeedBuffer(
+      processedUser.email,
+      processedUser.password
+    );
+    const keyPair = generateKeyPairFromSeed(seedBuffer);
+    const publicKey = keyPair.getPublic("hex");
+    const privateKey = keyPair.getPrivate("hex");
+
+   
 
     const response = await requestDriver({
       base: "database",
@@ -35,21 +54,27 @@ export async function signup(req, res) {
       method: "POST",
       data: {
         email: processedUser.email,
-        password: processedUser.password,
-        created_at: new Date().toISOString(),
+        salt: salt,
+        public_key: publicKey,
       },
     });
 
     if (!response.success) {
-      return ResposeNotSuccessError(res,response);
+      return ResposeNotSuccessError(res, response);
     }
 
+    const sessionToken = createSession({
+      userInfo: response.data.data,
+      publicKey,
+      privateKey,
+    });
+    
     return res.status(201).json({
       status: "success",
       message: "User created successfully",
-      data: response.data.data,
+      data: { user: response.data.data, token: sessionToken },
     });
   } catch (error) {
-    return InternalServerError(res,error);
+    return InternalServerError(res, error);
   }
 }
