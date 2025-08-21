@@ -1,12 +1,15 @@
-export const ResposeNotSuccessError = (res, response) => {
+export const ResposeNotSuccessError = (res, response,code=null) => {
   console.log("ResposeNotSuccessError : ", response);
-  switch (response.status) {
+  let statuscode = code || response.status;
+  switch (statuscode) {
     case 422:
       return UnprocessableEntityError(res, response);
     case 409:
       return ConflictError(res, response);
+    case 401:
+      return UnauthorizedError(res, response);
     default:
-      return res.status(response.status || 500).json({
+      return res.status(statuscode || 500).json({
         status: "error",
         message:
           response.data?.message || response.message || "Failed to get user",
@@ -35,5 +38,13 @@ export const ConflictError = (res, error = null) => {
   return res.status(409).json({
     status: "error",
     message: "Already exists",
+  });
+};
+
+export const UnauthorizedError = (res, error = null) => {
+  if (error) console.log("unauthorizedError : ", error);
+  return res.status(401).json({
+    status: "error",
+    message: "Unauthorized",
   });
 };

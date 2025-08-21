@@ -26,6 +26,16 @@ export const getSession = (token) => {
   return session;
 };
 
+export const getSessionTokenFromEmail= (email) => {
+  let token;
+  Object.entries(sessionStore).forEach(([key, value]) => {
+    if(value.userInfo.email == email){
+      token = key;
+    }
+  })
+  return token;
+};
+
 export const deleteSession = (token) => {
   sessionStore.delete(token);
 };
