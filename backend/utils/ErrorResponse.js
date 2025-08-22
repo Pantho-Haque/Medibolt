@@ -8,6 +8,8 @@ export const ResposeNotSuccessError = (res, response,code=null) => {
       return ConflictError(res, response);
     case 401:
       return UnauthorizedError(res, response);
+    case 400:
+      return BadRequestError(res, response);
     default:
       return res.status(statuscode || 500).json({
         status: "error",
@@ -46,5 +48,14 @@ export const UnauthorizedError = (res, error = null) => {
   return res.status(401).json({
     status: "error",
     message: "Unauthorized",
+  });
+};
+
+
+export const BadRequestError = (res, error = null) => {
+  if (error) console.log("badRequestError : ", error);
+  return res.status(400).json({
+    status: "error",
+    message: "Bad request",
   });
 };

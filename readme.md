@@ -7,11 +7,16 @@ i have built a blockchain server with express ... its a basic js linkedlist type
 for the authentication ... i have created another express server ... but here it is the main backend which will communicate with other services... like blockchain or databse or ipfs ... what ever it is ... in the auth technique... i have took user email and password ... with a random salt i put it on the pbkdf2 and make a hash from it ... then i feed it to the ecc to make a pair of keys ... now the keys will be stored in session and each data that is stored in the database will also be decrypted by the  public key ... as when we store them we will make them encrypted using private key ... i have planed not to save the eys to the database , only the salt will be saved . so that everytime user login theserver generates the key pair again and stores them in the session to maintain data communication <concrn- which data should i store other than personal info of a user ... like a doctors profile must be visible for a patients. and ask for the prescription. also i have. a plan to show the list of doctors under a hospital and the hospitals also have the  ability to authorize a doctor , so i need a complete database schema that will help me to understand the flow of data i should implement on my system. for now only think every user only has their name and nothing else , i will replicate them lates... you just think about the data encryption and decryption mechanism which key or how the values will be stored will encryption and on what way i can retrieev them back even if i dont have doctors public key >
 ```
 
+
+
 ```
 {
   "patient": {
-    "id": "int -> user.id",
+    "id": "uuid",
     "name": "string",
+    "public_key": "string",
+    "salt": "string",
+    "email": "string",
     "date_of_birth": "date",
     "gender": "enum ['male', 'female', 'other']",
     "phone": "string",
@@ -26,10 +31,13 @@ for the authentication ... i have created another express server ... but here it
   },
 
   "doctor": {
-    "id": "int -> user.id",
-    "hospital_id": "int -> hospital.id",
+    "id": "uuid",
+    "hospital_id": "uuid -> hospital.id",
     "authorized": "boolean",
     "name": "string",
+    "public_key": "string",
+    "salt": "string",
+    "email": "string",
     "speciality": "string",
     "license_number": "string",
     "experience_years": "int",
@@ -40,12 +48,14 @@ for the authentication ... i have created another express server ... but here it
   },
 
   "hospital": {
-    "id": "int -> user.id",
+    "id": "uuid",
     "name": "string",
+    "public_key": "string",
+    "salt": "string",
+    "email": "string",
     "license_number": "string",
     "address": "text",
     "phone": "string",
-    "email": "string",
     "website": "string",
     "established_year": "int",
     "accreditation": "json [{'body': 'JCI', 'valid_until': '2025-12-31'}]",
@@ -57,10 +67,10 @@ for the authentication ... i have created another express server ... but here it
   },
 
   "prescription": {
-    "id": "int primary key",
-    "patient_id": "int -> patient.id",
-    "hospital_id": "int -> hospital.id",
-    "doctor_id": "int -> doctor.id",
+    "id": "uuid",
+    "patient_id": "uuid -> patient.id",
+    "hospital_id": "uuid -> hospital.id",
+    "doctor_id": "uuid -> doctor.id",
     "symptoms": "text (encrypted)",
     "lab_tests_recommended": "json (encrypted) ['blood_test', 'xray', etc.]",
     "prescription_Link": "string (encrypted) (IPFS hash for files)",
@@ -69,21 +79,19 @@ for the authentication ... i have created another express server ... but here it
   },
 
     "medical_records": {
-        "id": "int primary key",
-        "patient_id": "int -> patient.id",
+        "id": "uuid",
+        "patient_id": "uuid -> patient.id",
         "record_type": "enum ['lab_report', 'xray', 'mri', 'prescription']",
         "file_path": "string (IPFS hash for files)",
         "description": "text",
-        "uploaded_by": "int -> user.id",
-        "is_encrypted": "boolean",
         "record_hash": "string (for blockchain)",
         "created_at": "timestamp"
     },
     "diagnostics": {
-        "id": "int primary key",
-        "patient_id": "int -> patient.id", 
-        "hospital_id": "int -> hospital.id",
-        "doctor_id": "int -> doctor.id",
+        "id": "uuid",
+        "patient_id": "uuid -> patient.id", 
+        "hospital_id": "uuid -> hospital.id",
+        "doctor_id": "uuid -> doctor.id",
         "test_type": "string",
         "file_path": "string (IPFS hash)",
         "status": "enum ['ordered', 'completed']",

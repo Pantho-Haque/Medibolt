@@ -1,7 +1,7 @@
 import isEmailValid from "../../utils/isEmailValid.js";
 import requestDriver from "../../helpers/requestDriver.js";
 import {
-  UnprocessableEntityError,
+  BadRequestError,
   ResposeNotSuccessError,
   InternalServerError,
   UnauthorizedError,
@@ -11,6 +11,7 @@ import {
   generateKeyPairFromSeed,
 } from "../../services/KeyGenerationService.js";
 import { createSession, deleteSession, getSessionTokenFromEmail } from "../../services/SessionService.js";
+import checkFieldsExists from "../../helpers/checkFieldsExists.js";
 
 export function ValidateLogInData(req, res, next) {
   try {
@@ -24,12 +25,15 @@ export function ValidateLogInData(req, res, next) {
       throw Error("Password is required");
     }
 
+    checkFieldsExists(req.body, ["type"]);
+
     req.processedLogInData = {
       email: req.body.email,
       password: req.body.password,
+      type: req.body.type,
     };
   } catch (error) {
-    return UnprocessableEntityError(res, error);
+    return BadRequestError(res, error);
   }
 
   next();
@@ -41,7 +45,7 @@ export async function LogIn(req, res) {
 
     let {data:user} = await requestDriver({
       base:"database",
-      route:"/read/users",
+      route:`/read/${processedLogInData.type}s`,
       method:"GET",
       params:{
         email:processedLogInData.email
@@ -82,6 +86,6 @@ export async function LogIn(req, res) {
       data: { user, token: sessionToken },
     });
   } catch (error) {
-    return InternalServerError(res, error);
+    return ResposeNotSuccessError(res, error);
   }
 }

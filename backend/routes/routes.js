@@ -5,12 +5,7 @@ const router = express.Router();
 
 
 
-router.use("/api/v1/auth",(req,res,next)=>{
-  console.log("hello from users router"); 
-  next();
-} ,authRouter);
-
-
+router.use("/api/v1/auth",authRouter);
 
 
 router.use("*", (req, res, next) => {
