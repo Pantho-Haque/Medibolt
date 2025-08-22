@@ -76,6 +76,7 @@ export async function LogIn(req, res) {
 
     const sessionToken = createSession({
       userInfo: user,
+      type:processedLogInData.type,
       publicKey,
       privateKey,
     });
@@ -83,7 +84,7 @@ export async function LogIn(req, res) {
     return res.status(201).json({
       status: "success",
       message: "User created successfully",
-      data: { user, token: sessionToken },
+      data: { user, type:processedLogInData.type, token: sessionToken },
     });
   } catch (error) {
     return ResposeNotSuccessError(res, error);

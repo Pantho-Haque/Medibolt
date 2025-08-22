@@ -2,8 +2,6 @@
 
 // GET /api/doctors/:id – View a doctor's public profile.
 
-// GET /api/doctors/profile – Get your own complete doctor profile.
-
 // PUT /api/doctors/profile – Update your own professional details.
 
 // GET /api/doctors/patients – See the list of patients you can currently access.

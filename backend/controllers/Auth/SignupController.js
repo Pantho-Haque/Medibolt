@@ -11,6 +11,7 @@ import {
 } from "../../services/KeyGenerationService.js";
 import { createSession } from "../../services/SessionService.js";
 import checkFieldsExists from "../../helpers/checkFieldsExists.js";
+import { signupRequiredFieldsForPatients, signupRequiredFieldsForDoctors, signupRequiredFieldsForHospitals } from "../../constants/requiredFields.js";
 
 export function ValidateSignUpData(req, res, next) {
   try {
@@ -24,13 +25,14 @@ export function ValidateSignUpData(req, res, next) {
       throw Error("the passwords aren't the same");
     }
 
-    checkFieldsExists(req.body, ["type","name", "date_of_birth", "gender", "phone"]);
-
-    req.processedUser = {
-      email: req.body.email,
-      password: req.body.password,
-      type: req.body.type,
-      others: {
+    if (!req.body.type) {
+      throw Error(`Missing required field: type`);
+    }
+    let payload;
+    
+    if (req.body.type === "patient") {
+      checkFieldsExists(req.body, signupRequiredFieldsForPatients);
+      payload = {
         name: req.body.name,
         date_of_birth: req.body.date_of_birth,
         gender: req.body.gender,
@@ -41,10 +43,46 @@ export function ValidateSignUpData(req, res, next) {
         chronic_conditions: req.body.chronic_conditions,
         current_medications: req.body.current_medications,
         insurance_info: req.body.insurance_info,
-      },
+      };
+    }
+
+    if (req.body.type === "doctor") {
+      checkFieldsExists(req.body, signupRequiredFieldsForDoctors);
+      payload = {
+        name: req.body.name,
+        hospital_id: req.body.hospital_id,
+        speciality: req.body.speciality,
+        license_number: req.body.license_number,
+        experience_years: req.body.experience_years,
+        phone: req.body.phone,
+        bio: req.body.bio,
+      };
+    }
+
+    if (req.body.type === "hospital") {
+      checkFieldsExists(req.body, signupRequiredFieldsForHospitals);
+      payload = {
+        name: req.body.name,
+        license_number: req.body.license_number,
+        address: req.body.address,
+        phone: req.body.phone,
+        website: req.body.website,
+        established_year: req.body.established_year,
+        accreditation: JSON.stringify(req.body.accreditation),
+        pharmacy_available: req.body.pharmacy_available,
+        lab_services: req.body.lab_services,
+        coordinates: JSON.stringify(req.body.coordinates),
+      };
+    }
+
+    req.processedUser = {
+      email: req.body.email,
+      password: req.body.password,
+      type: req.body.type,
+      others: payload,
     };
   } catch (error) {
-    return BadRequestError(res, error);
+    return ResposeNotSuccessError(res, error);
   }
 
   next();
@@ -80,6 +118,7 @@ export async function Signup(req, res) {
 
     const sessionToken = createSession({
       userInfo: response.data.data,
+      type:processedUser.type,
       publicKey,
       privateKey,
     });
@@ -87,7 +126,7 @@ export async function Signup(req, res) {
     return res.status(201).json({
       status: "success",
       message: "User created successfully",
-      data: { user: response.data.data, token: sessionToken },
+      data: { user: response.data.data, type:processedUser.type, token: sessionToken },
     });
   } catch (error) {
     return InternalServerError(res, error);

@@ -1,11 +1,5 @@
 import crypto from "crypto";
 
-// type SessionData = {
-//   userId: string;
-//   publicKey: string;
-//   privateKey: string;
-//   expiry: number;
-// };
 
 const sessionStore = new Map();
 
