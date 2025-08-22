@@ -1,3 +1,14 @@
+import express from "express";
+import { AllHospital } from "../controllers/Hospital/AllHospital.js";
+import { HospitalWithId } from "../controllers/Hospital/HospitalWithId.js";
+
+const Router = express.Router();
+
+Router.get("/",AllHospital)
+Router.get("/:id",HospitalWithId)
+
+export default Router;
+
 // GET /api/hospitals – Find and list all hospitals.
 
 // GET /api/hospitals/:id – View a hospital's public profile.
