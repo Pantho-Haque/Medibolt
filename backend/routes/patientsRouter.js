@@ -1,5 +1,9 @@
 import express from "express";
 import { AddMedicalRecord } from "../controllers/Patient/AddMedicalRecord.js";
+import { AllMedicalRecords } from "../controllers/Patient/AllMedicalRecords.js";
+import { MedicalRecordWithId } from "../controllers/Patient/MedicalRecordWithId.js";
+
+
 import { AuthMiddleware } from "../middlewares/AuthMiddleware.js";
 import uploadWithIPFS from "../utils/uploadConfig.js";
 
@@ -8,6 +12,8 @@ const Router = express.Router();
 
 Router.use(AuthMiddleware);
 Router.post("/add-medical-record", uploadWithIPFS.single('file'), AddMedicalRecord)
+Router.get("/all-medical-records", AllMedicalRecords)
+Router.get("/medical-record/:id", MedicalRecordWithId)
 
 
 export default Router;

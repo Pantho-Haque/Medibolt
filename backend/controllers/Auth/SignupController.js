@@ -13,6 +13,7 @@ import { createSession } from "../../services/SessionService.js";
 import checkFieldsExists from "../../utils/checkFieldsExists.js";
 import { signupRequiredFieldsForPatients, signupRequiredFieldsForDoctors, signupRequiredFieldsForHospitals } from "../../constants/requiredFields.js";
 import { serializeData } from "../../helpers/serializeData.js";
+import { encryptData } from "../../services/EncDec.js";
 
 export function ValidateSignUpData(req, res, next) {
   try {
@@ -109,7 +110,7 @@ export async function Signup(req, res) {
         email: processedUser.email,
         salt: salt,
         public_key: publicKey,
-        ...processedUser.others,
+        ...encryptData(processedUser.others,processedUser.type, publicKey),
       },
     });
 

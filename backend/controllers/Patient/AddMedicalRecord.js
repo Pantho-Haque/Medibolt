@@ -44,7 +44,7 @@ export async function AddMedicalRecord(req, res) {
         return res.status(200).json({
             status: "success",
             message: "Medical record added successfully",
-            data: response.data
+            data: response.data.data
         });
     } catch (error) {
         console.error("Error in AddMedicalRecord:", error);

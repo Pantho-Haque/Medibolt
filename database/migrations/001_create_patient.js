@@ -15,7 +15,7 @@ export async function up(db) {
     .addColumn('gender', 'varchar(10)', (col) => col.notNull().check(sql`gender IN ('male', 'female', 'other')`))
     .addColumn('phone', 'varchar(20)', (col) => col.notNull())
     .addColumn('address', 'text')
-    .addColumn('blood_group', 'varchar(10)')
+    .addColumn('blood_group', 'text')
     .addColumn('allergies', 'text')
     .addColumn('chronic_conditions', 'text')
     .addColumn('current_medications', 'text')

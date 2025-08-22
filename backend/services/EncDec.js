@@ -1,14 +1,9 @@
 import crypto from "crypto";
 import ellip from "elliptic";
+import { SECRETE_FIELDS } from "../constants/DatabaseSecretes.js";
 
 const ec = new ellip.ec("secp256k1");
 
-/**
- * Encrypts text using the recipient's public key
- * @param {string} text - Plain text to encrypt
- * @param {string} publicKey - Recipient's public key in hex format
- * @returns {string} - JSON string containing encrypted data that can be stored in a database
- */
 export function ENCRYPT(text, publicKey) {
   try {
     const textBuffer = Buffer.from(text);
@@ -39,12 +34,6 @@ export function ENCRYPT(text, publicKey) {
   }
 }
 
-/**
- * Decrypts text that was encrypted with the ENCRYPT function
- * @param {string} encryptedString - JSON string containing encrypted data from the ENCRYPT function
- * @param {string} privateKey - Recipient's private key in hex format
- * @returns {string} - Original decrypted text
- */
 export function DECRYPT(encryptedString, privateKey) {
   try {
     const encryptedData = JSON.parse(encryptedString);
@@ -77,6 +66,52 @@ function SharedSecretToKey(sharedSecret){
   hash.update(sharedSecretBuffer);
   const decryptionKey = hash.digest();
   return decryptionKey;
+}
+
+
+
+export function encryptData(data,tableName, publicKey) {
+  if(!data) return data;
+  
+  const fields = SECRETE_FIELDS[tableName];
+  if(!fields) return data;
+
+  if(Array.isArray(data)){
+    return data.map(item => encryptData(item,tableName, publicKey));
+  }
+
+  if(typeof data === 'object' && data !== null){
+    const encryptedData = { ...data };
+    fields.forEach(field => {
+      if (field in data) {
+        encryptedData[field] = ENCRYPT(data[field], publicKey);
+      }
+    });
+    return encryptedData;
+  }
+    
+}
+
+export function decryptData(data,tableName, privateKey) {
+  if(!data) return data;
+  
+  const fields = SECRETE_FIELDS[tableName];
+  if(!fields) return data;
+
+  if(Array.isArray(data)){
+    return data.map(item => decryptData(item,tableName, privateKey));
+  }
+
+  if(typeof data === 'object' && data !== null){
+    const decryptedData = { ...data };
+    fields.forEach(field => {
+      if (field in data) {
+        decryptedData[field] = DECRYPT(data[field], privateKey);
+      }
+    });
+    return decryptedData;
+  }
+    
 }
 
 /**

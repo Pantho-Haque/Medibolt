@@ -13,6 +13,7 @@ import {
 import { createSession, deleteSession, getSessionTokenFromEmail } from "../../services/SessionService.js";
 import checkFieldsExists from "../../utils/checkFieldsExists.js";
 import { serializeData } from "../../helpers/serializeData.js";
+import { decryptData } from "../../services/EncDec.js";
 
 export function ValidateLogInData(req, res, next) {
   try {
@@ -78,6 +79,7 @@ export async function LogIn(req, res) {
       deleteSession(existedToken);
     }
 
+    user = decryptData(user,processedLogInData.type,privateKey);
     const sessionToken = createSession({
       userInfo: user,
       type:processedLogInData.type,
