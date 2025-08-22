@@ -8,7 +8,11 @@ export default async (req, res) => {
         let query = db.selectFrom(table).selectAll();
         
         Object.entries(queryParams).forEach(([column, value]) => {
-          if (value === 'null') {
+          // Handle special case for exact matching with parameter names ending with _exact
+          if (column.endsWith('_exact')) {
+            const actualColumn = column.replace(/_exact$/, '');
+            query = query.where(actualColumn, '=', value);
+          } else if (value === 'null') {
             query = query.where(column, 'is', null);
           } else if (value === 'not_null') {
             query = query.where(column, 'is not', null);

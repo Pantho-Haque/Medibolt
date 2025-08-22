@@ -12,6 +12,7 @@ import {
 } from "../../services/KeyGenerationService.js";
 import { createSession, deleteSession, getSessionTokenFromEmail } from "../../services/SessionService.js";
 import checkFieldsExists from "../../helpers/checkFieldsExists.js";
+import { serializeData } from "../../utils/serializeData.js";
 
 export function ValidateLogInData(req, res, next) {
   try {
@@ -84,7 +85,7 @@ export async function LogIn(req, res) {
     return res.status(201).json({
       status: "success",
       message: "User created successfully",
-      data: { user, type:processedLogInData.type, token: sessionToken },
+      data: { user:serializeData(user), type:processedLogInData.type, token: sessionToken },
     });
   } catch (error) {
     return ResposeNotSuccessError(res, error);

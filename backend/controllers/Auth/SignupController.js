@@ -12,6 +12,7 @@ import {
 import { createSession } from "../../services/SessionService.js";
 import checkFieldsExists from "../../helpers/checkFieldsExists.js";
 import { signupRequiredFieldsForPatients, signupRequiredFieldsForDoctors, signupRequiredFieldsForHospitals } from "../../constants/requiredFields.js";
+import { serializeData } from "../../utils/serializeData.js";
 
 export function ValidateSignUpData(req, res, next) {
   try {
@@ -126,7 +127,7 @@ export async function Signup(req, res) {
     return res.status(201).json({
       status: "success",
       message: "User created successfully",
-      data: { user: response.data.data, type:processedUser.type, token: sessionToken },
+      data: { user: serializeData(response.data.data), type:processedUser.type, token: sessionToken },
     });
   } catch (error) {
     return InternalServerError(res, error);
