@@ -1,3 +1,18 @@
+import express from "express";
+import { AddMedicalRecord } from "../controllers/Patient/AddMedicalRecord.js";
+import { AuthMiddleware } from "../middlewares/AuthMiddleware.js";
+import uploadWithIPFS from "../utils/uploadConfig.js";
+
+const Router = express.Router();
+
+
+Router.use(AuthMiddleware);
+Router.post("/add-medical-record", uploadWithIPFS.single('file'), AddMedicalRecord)
+
+
+export default Router;
+
+
 // GET /api/patients/:id – View basic public info of a patient.
 
 // GET /api/patients/profile – Get your own complete, private profile.

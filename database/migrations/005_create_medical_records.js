@@ -11,9 +11,12 @@ export async function up(db) {
     .addColumn('record_type', 'varchar(20)', (col) => 
       col.notNull().check(sql`record_type IN ('lab_report', 'xray', 'mri', 'prescription')`)
     )
-    .addColumn('file_path', 'varchar(255)', (col) => col.notNull())
+    .addColumn('file_name', 'varchar(255)', (col) => col.notNull())
+    .addColumn('file_type', 'varchar(20)', (col) => col.notNull())
+    .addColumn('file_size', 'integer', (col) => col.notNull())
+    .addColumn('file_link', 'varchar(255)', (col) => col.notNull())
     .addColumn('description', 'text')
-    .addColumn('record', 'varchar(255)')
+    .addColumn('isDeleted', 'boolean', (col) => col.notNull().defaultTo(false))
     .addColumn('created_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
     .execute();
 }

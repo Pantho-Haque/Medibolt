@@ -1,6 +1,6 @@
 import { ResposeNotSuccessError, InternalServerError } from "../../utils/ErrorResponse.js";
 import requestDriver from "../../helpers/requestDriver.js";
-import { serializeData } from "../../utils/serializeData.js";
+import { serializeData } from "../../helpers/serializeData.js";
 
 export async function getUser(req,res){
     try {

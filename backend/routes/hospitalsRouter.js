@@ -1,11 +1,13 @@
 import express from "express";
 import { AllHospital } from "../controllers/Hospital/AllHospital.js";
 import { HospitalWithId } from "../controllers/Hospital/HospitalWithId.js";
+import { GetDoctorsByHospitalId } from "../controllers/Hospital/GetDoctorsByHospitalId.js";
 
 const Router = express.Router();
 
 Router.get("/",AllHospital)
 Router.get("/:id",HospitalWithId)
+Router.get("/:id/doctors-list",GetDoctorsByHospitalId)
 
 export default Router;
 
@@ -17,7 +19,7 @@ export default Router;
 
 // PUT /api/hospitals/profile – Update your hospital's details.
 
-// GET /api/hospitals/doctors – List all doctors affiliated with your hospital.
+// GET /api/hospitals/:id/doctors-list – List all doctors affiliated with your hospital.
 
 // POST /api/hospitals/authorize-doctor – Authorize a doctor to practice.
 

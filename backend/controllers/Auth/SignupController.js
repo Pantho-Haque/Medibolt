@@ -10,9 +10,9 @@ import {
   generateKeyPairFromSeed,
 } from "../../services/KeyGenerationService.js";
 import { createSession } from "../../services/SessionService.js";
-import checkFieldsExists from "../../helpers/checkFieldsExists.js";
+import checkFieldsExists from "../../utils/checkFieldsExists.js";
 import { signupRequiredFieldsForPatients, signupRequiredFieldsForDoctors, signupRequiredFieldsForHospitals } from "../../constants/requiredFields.js";
-import { serializeData } from "../../utils/serializeData.js";
+import { serializeData } from "../../helpers/serializeData.js";
 
 export function ValidateSignUpData(req, res, next) {
   try {

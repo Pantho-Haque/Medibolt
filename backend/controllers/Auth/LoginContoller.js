@@ -11,8 +11,8 @@ import {
   generateKeyPairFromSeed,
 } from "../../services/KeyGenerationService.js";
 import { createSession, deleteSession, getSessionTokenFromEmail } from "../../services/SessionService.js";
-import checkFieldsExists from "../../helpers/checkFieldsExists.js";
-import { serializeData } from "../../utils/serializeData.js";
+import checkFieldsExists from "../../utils/checkFieldsExists.js";
+import { serializeData } from "../../helpers/serializeData.js";
 
 export function ValidateLogInData(req, res, next) {
   try {
@@ -52,6 +52,9 @@ export async function LogIn(req, res) {
         email:processedLogInData.email
       }
     });
+    if(!user.data){
+      return ResposeNotSuccessError(res, { message: "User not found" }, 404);
+    }
     user = user.data[0];
 
 

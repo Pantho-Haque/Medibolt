@@ -1,6 +1,6 @@
 import requestDriver from "../../helpers/requestDriver.js";
 import { ResposeNotSuccessError } from "../../utils/ErrorResponse.js";
-import { serializeData } from "../../utils/serializeData.js";
+import { serializeData } from "../../helpers/serializeData.js";
 
 export async function HospitalWithId(req,res){
     try {

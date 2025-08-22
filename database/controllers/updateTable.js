@@ -54,7 +54,11 @@ export default async (req, res) => {
         // Validate WHERE clause fields exist
         const whereErrors = [];
         Object.keys(where).forEach(field => {
-            if (!schema.columns[field]) {
+            let actualColumn = field;
+            if (field.endsWith('_exact')) {
+                actualColumn = field.replace(/_exact$/, '');
+            }
+            if (!schema.columns[actualColumn]) {
                 whereErrors.push(`Unknown field '${field}' in WHERE clause`);
             }
         });
@@ -73,7 +77,10 @@ export default async (req, res) => {
         
         // Add WHERE conditions
         Object.entries(where).forEach(([field, value]) => {
-            if (value === null) {
+            if (field.endsWith('_exact')) {
+                const actualColumn = field.replace(/_exact$/, '');
+                query = query.where(actualColumn, '=', value);
+              } else if (value === null) {
                 query = query.where(field, 'is', null);
             } else if (!isNaN(value) && value !== '') {
                 query = query.where(field, '=', parseFloat(value));

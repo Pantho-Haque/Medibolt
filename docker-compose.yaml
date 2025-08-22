@@ -36,6 +36,7 @@ services:
       - DATABASE_URL=http://database:5000
       - BLOCKCHAIN_API_URL=http://blockchain_api:5000
       - IPFS_API_URL=http://ipfs_server:5001
+      - IPFS_GATEWAY_OUTSIDE=http://localhost:8080/ipfs
       - AUTH_HEADER_BLOCKCHAIN=pantho
       - AUTH_HEADER_DATABASE=pantho
     volumes:
