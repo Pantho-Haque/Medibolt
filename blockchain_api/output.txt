@@ -1,0 +1,47 @@
+The services layer implements an auditable ledger as a calibrated proof‑of‑work blockchain dedicated to tracking “important” application changes with persistence in a database for durability and replay. Concretely, each block comprises a compact header—block_id (UUID), timestamp (ISO‑8601), previous_hash (SHA‑256), and current_hash (SHA‑256)—and a transaction envelope, block_data, that precisely characterizes the event: transaction_id (UUID); user_id with user_type ∈ {patient, doctor, hospital}; action_type ∈ {create, update, delete, authorize, revoke, login, logout}; entity_type ∈ {user, patient, doctor, hospital, prescription, consultation, medical_record} with entity_id; and changes { fields_modified[], old_values_hash, new_values_hash } to anchor before/after states without exposing raw data. Mining searches for a nonce such that the binary image of current_hash exhibits a difficulty‑sized prefix of zeros; difficulty is retargeted around a one‑second target in ±1 steps to stabilize throughput. The hash itself is produced by a deterministic, content‑seeded composition of independent primitives (SHA‑256, SHA‑512, BLAKE2b, Keccak/SHA‑3, Whirlpool), providing diversity while preserving determinism. Chain management begins at a fixed genesis, appends newly mined blocks, and prefers a longer competing chain; validation recomputes per‑block hashes from canonical inputs, enforces parent linkage via previous_hash, and bounds inter‑block difficulty drift.
+
+Security considerations follow directly from the services code and must be made explicit in the design. First, chain replacement may only occur after full validation; accepting a strictly longer chain without verifying linkage, recomputed current_hash, the proof‑of‑work predicate itself (leading‑zero target), and difficulty‑drift bounds invites malformed‑chain adoption. In adversarial settings, prefer cumulative work (total difficulty) over mere length to resist “long but cheap” alternatives. Second, input encoding for hashing must be canonical: the current approach of sorting/concatenating heterogeneous values risks ambiguous encodings—adopt a stable, deterministic serializer (e.g., canonical JSON with field tags and separators) and domain‑separated hashing (for example, H("hdr"||header_fields), H("tx"||transaction_fields)) so that equal digests imply equal structured content. Third, timestamps are derived from wall‑clock time; enforce monotonicity and reasonable skew windows (or a median‑time‑past rule) to blunt time‑warp manipulation that could destabilize difficulty or reorder events. Finally, database persistence must be append‑only for committed blocks, with immutability guarantees, uniqueness on current_hash, explicit tracking of the canonical head, confirmation depth for practical finality, and periodic DB↔chain audits that recompute and compare the entire hash chain.
+
+Taken together, the services layer yields a disciplined, paper‑ready ledger narrative: every salient system change becomes a compact, privacy‑preserving transaction, mined under a verifiable proof‑of‑work threshold, chained by previous_hash, and mirrored in an append‑only database for durability. With canonical serialization, rigorous chain‑replacement policy, explicit PoW verification, bounded difficulty retargeting, and integrity audits, the ledger attains the operational robustness and evidentiary quality expected of clinical‑grade and administrative workflows.
+
+
+
+Think of it as a tamper-evident audit log for important app actions.
+
+[Goal]
+Record every important change (create/update/delete/authorize/login, etc.) as a “block,” so you can later prove what happened and in what order.
+What’s inside a block
+Header
+block_id (UUID), timestamp (ISO-8601), previous_hash, current_hash.
+Transaction (block_data)
+transaction_id (UUID), user_id + user_type (patient/doctor/hospital), action_type, entity_type + entity_id, and changes with:
+fields_modified[]
+old_values_hash
+new_values_hash
+Note: hashes anchor before/after states without exposing raw data.
+How a new block gets created (flow)
+Capture event: e.g., a doctor updates a prescription.
+Build transaction: include who did it, what changed, and hashed diffs.
+Mine (proof‑of‑work): find a nonce so the current_hash starts with enough zeros.
+Difficulty auto-adjusts toward ~1 second per block (±1 step).
+Hashing mix: SHA‑256, SHA‑512, BLAKE2b, Keccak/SHA‑3, Whirlpool combined deterministically for robustness.
+Link and append: set previous_hash to the last block’s hash, append to chain.
+Persist: store in the DB for durability and replay.
+How the chain is verified
+Recompute hashes for every block from canonical inputs.
+Check linkage: every previous_hash matches the parent’s current_hash.
+Verify PoW: ensure the leading‑zero target (difficulty) is satisfied.
+Bound difficulty drift: stop sudden, invalid difficulty changes.
+Prefer stronger chains: generally the longer chain; in adversarial cases, prefer higher cumulative work.
+Serialization & time rules
+Canonical serialization: use a deterministic way to turn structured data into bytes before hashing (avoid ambiguous encodings).
+Timestamps: enforce monotonic timestamps and reasonable skew to prevent time‑warp tricks.
+Database rules
+Append‑only for committed blocks.
+Uniqueness on current_hash, track the canonical head.
+Confirmations/finality for practical safety.
+Periodic audits: recompute and compare the whole chain to the DB.
+Why this matters (benefits)
+Tamper‑evident history: any change to past data breaks hashes.
+Privacy: only hashes of old/new values are stored, not raw fields.
+Operational robustness: difficulty retargeting and strict validation keep the ledger stable.
