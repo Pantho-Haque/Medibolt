@@ -3,6 +3,8 @@ import { AddMedicalRecord } from "../controllers/Patient/AddMedicalRecord.js";
 import { AllMedicalRecords } from "../controllers/Patient/AllMedicalRecords.js";
 import { MedicalRecordWithId } from "../controllers/Patient/MedicalRecordWithId.js";
 import { RequestForPrescription } from "../controllers/Patient/RequestForPrescription.js";
+import { Prescriptions } from "../controllers/Patient/Prescriptions.js";
+import { AddPrescriptionToMedicalRecords } from "../controllers/Patient/AddPrescriptionToMedicalRecords.js";
 
 import { AuthMiddleware } from "../middlewares/AuthMiddleware.js";
 import uploadWithIPFS from "../utils/uploadConfig.js";
@@ -16,7 +18,8 @@ Router.post("/add-medical-record",CheckIfPatient, uploadWithIPFS.single('file'),
 Router.get("/all-medical-records",CheckIfPatient, AllMedicalRecords)
 Router.get("/medical-record/:id",CheckIfPatient, MedicalRecordWithId)
 Router.post("/request-for-prescription/:doctor_id",CheckIfPatient, RequestForPrescription)
-
+Router.get("/prescriptions",CheckIfPatient,Prescriptions)
+Router.post("/add-prescription-to-medical-records/:prescription_id",CheckIfPatient,AddPrescriptionToMedicalRecords)
 
 export default Router;
 

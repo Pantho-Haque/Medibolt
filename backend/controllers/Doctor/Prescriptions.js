@@ -20,13 +20,13 @@ export async function Prescriptions(req,res){
             return ResposeNotSuccessError(res,prescriptionsForThisDoctorResponse);
         }
 
-        // Process prescriptions one by one with proper async handling
+        
         const prescriptionsPromises = prescriptionsForThisDoctorResponse.data.data.map(async (prescription) => {
             try {
                 const secret = await getSharedSecretForDoctor(prescription.id, req.session.privateKey);
                 
                 if (secret && secret !== "No shared secret found" && !(secret instanceof Error)) {
-                    // Decrypt the prescription data with the retrieved secret
+                    
                     return SymDecryptData(prescription, "prescriptions", secret);
                 } else {
                     console.error(`Failed to get shared secret for prescription ${prescription.id}:`, secret);
@@ -40,7 +40,7 @@ export async function Prescriptions(req,res){
             }
         });
         
-        // Wait for all promises to resolve
+        
         const prescriptionsForThisDoctor = await Promise.all(prescriptionsPromises);
 
         return res.status(200).json({
