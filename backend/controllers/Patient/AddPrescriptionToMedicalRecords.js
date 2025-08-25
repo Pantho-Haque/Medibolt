@@ -4,6 +4,7 @@ import { SymDecryptData } from "../../services/SymmetricEncDec.js";
 import { ResposeNotSuccessError, UnauthorizedError } from "../../utils/ErrorResponse.js";
 import requestDriver from "../../helpers/requestDriver.js";
 import { encryptData } from "../../services/EncDec.js";
+import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 
 export async function AddPrescriptionToMedicalRecords(req, res) {
   try {
@@ -50,6 +51,13 @@ export async function AddPrescriptionToMedicalRecords(req, res) {
     if (!response.success) {
         return ResposeNotSuccessError(res, response);
     }
+
+    await AddToBlockchain({
+      initiator_id:patientInfo.id,
+      initiator_type:patientInfo.type,
+      action:"create",
+      action_on:"medical_records",
+  },res);
 
 
     return res.status(200).json({

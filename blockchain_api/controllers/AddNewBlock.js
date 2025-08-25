@@ -10,13 +10,13 @@ export async function AddNewBlock(req,res){
 
         let list = ['initiator_id', 'initiator_type', 'action', 'action_on'];
         if (!CheckIfExist(list, data, res)) {
-            return; // Stop execution if validation fails
+            return; 
         }
         
         if (!EnumCheck(VALID_INITIATOR_TYPES, data.initiator_type, res) ||
             !EnumCheck(VALID_ACTIONS, data.action, res) ||
             !EnumCheck(VALID_ENTITY_TYPES, data.action_on, res)) {
-            return; // Stop execution if any enum check fails
+            return; 
         }
 
         await blockchain.addBlock({data});

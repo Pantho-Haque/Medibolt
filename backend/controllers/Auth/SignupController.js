@@ -132,6 +132,13 @@ export async function Signup(req, res) {
       privateKey,
     });
 
+    await AddToBlockchain({
+      initiator_id: response.data.data.id,
+      initiator_type: processedUser.type,
+      action: "create",
+      action_on: processedUser.type + "s",
+    },res);
+
     return res.status(201).json({
       status: "success",
       message: "User created successfully",

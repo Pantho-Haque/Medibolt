@@ -1,3 +1,4 @@
+import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 import requestDriver from "../../helpers/requestDriver.js";
 import { encryptData, decryptData } from "../../services/EncDec.js";
 import { BadRequestError, ResposeNotSuccessError, UnauthorizedError } from "../../utils/ErrorResponse.js";
@@ -72,6 +73,13 @@ export async function RequestForPrescription(req, res) {
         if (!response.success) {
             return ResposeNotSuccessError(res, response);
         }
+
+        await AddToBlockchain({
+            initiator_id:patientInfo.id,
+            initiator_type:patientInfo.type,
+            action:"create",
+            action_on:"request_prescription",
+        },res);
 
         return res.status(200).json({
             status: "success",

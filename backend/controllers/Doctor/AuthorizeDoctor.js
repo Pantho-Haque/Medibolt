@@ -1,3 +1,4 @@
+import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 import requestDriver from "../../helpers/requestDriver.js";
 import { BadRequestError, ResposeNotSuccessError } from "../../utils/ErrorResponse.js";
 
@@ -51,6 +52,13 @@ export async function AuthorizeDoctor(req,res){
         if(!writingResponse.success){
             return ResposeNotSuccessError(res,writingResponse);
         }
+
+        await AddToBlockchain({
+            initiator_id:userId,
+            initiator_type:userType,
+            action:"authorize",
+            action_on:"doctors",
+        },res);
 
         res.status(200).json({
             status:"success",

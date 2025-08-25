@@ -14,6 +14,7 @@ import { createSession, deleteSession, getSessionTokenFromEmail } from "../../se
 import checkFieldsExists from "../../utils/checkFieldsExists.js";
 import { serializeData } from "../../helpers/serializeData.js";
 import { decryptData } from "../../services/EncDec.js";
+import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 
 export function ValidateLogInData(req, res, next) {
   try {
@@ -88,6 +89,13 @@ export async function LogIn(req, res) {
       publicKey,
       privateKey,
     });
+
+    await AddToBlockchain({
+      initiator_id:user.id,
+      initiator_type:processedLogInData.type,
+      action:"login",
+      action_on:processedLogInData.type + "s",
+    },res);
     
     return res.status(200).json({
       status: "success",

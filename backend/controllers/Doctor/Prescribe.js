@@ -3,6 +3,7 @@ import { ResposeNotSuccessError,UnauthorizedError } from "../../utils/ErrorRespo
 import { generateSharedSecret, storeSharedSecret } from "../../services/SharedSecreteGeneration.js";
 import { GetEntityById } from "../../helpers/GetEntityById.js";
 import { SymEncryptData } from "../../services/SymmetricEncDec.js";
+import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 
 export async function Prescribe(req,res){
     try {
@@ -60,6 +61,13 @@ export async function Prescribe(req,res){
             return ResposeNotSuccessError(res, response);
         }
 
+        await AddToBlockchain({
+            initiator_id:doctorInfo.id,
+            initiator_type:doctorInfo.type,
+            action:"create",
+            action_on:"prescriptions",
+        },res);
+
         const updatePrescriptionResponse = await requestDriver(
             {
                 base:"database",
@@ -75,6 +83,12 @@ export async function Prescribe(req,res){
                 }
             }
         );
+        await AddToBlockchain({
+            initiator_id:doctorInfo.id,
+            initiator_type:doctorInfo.type,
+            action:"update",
+            action_on:"request_prescription",
+        },res);
 
 
 
@@ -82,12 +96,17 @@ export async function Prescribe(req,res){
             return ResposeNotSuccessError(res, updatePrescriptionResponse);
         }
 
-        console.log(response);
         const storeSharedSecretResponse = await storeSharedSecret(response.data.data.id,shareSecrete,patientInfo.public_key,doctorInfo.public_key,hospitalInfo.public_key);
 
         if (!storeSharedSecretResponse.success) {
             return ResposeNotSuccessError(res, storeSharedSecretResponse);
         }
+        await AddToBlockchain({
+            initiator_id:doctorInfo.id,
+            initiator_type:doctorInfo.type,
+            action:"create",
+            action_on:"secrets",
+        },res);
 
         return res.status(200).json({
             status: "success",

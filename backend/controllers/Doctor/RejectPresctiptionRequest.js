@@ -1,9 +1,10 @@
+import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 import requestDriver from "../../helpers/requestDriver.js";
 import { BadRequestError, ResposeNotSuccessError } from "../../utils/ErrorResponse.js";
 
 export async function RejectPresctiptionRequest(req,res){
     try {
-        let userId = req.session.userInfo.id;
+        let doctorInfo = req.session.userInfo;
         
     
 
@@ -27,7 +28,7 @@ export async function RejectPresctiptionRequest(req,res){
             })
         }
 
-        if(reqPrescriptionInfo.doctor_id != userId){
+        if(reqPrescriptionInfo.doctor_id != doctorInfo.id){
             return UnauthorizedError(res);
         }
 
@@ -48,6 +49,13 @@ export async function RejectPresctiptionRequest(req,res){
         if(!writingResponse.success){
             return ResposeNotSuccessError(res,writingResponse);
         }
+
+        await AddToBlockchain({
+            initiator_id:doctorInfo.id,
+            initiator_type:doctorInfo.type,
+            action:"update",
+            action_on:"request_prescription",
+        },res);
 
         res.status(200).json({
             status:"success",
