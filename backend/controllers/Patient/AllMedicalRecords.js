@@ -1,14 +1,11 @@
-import { ResposeNotSuccessError, UnauthorizedError } from "../../utils/ErrorResponse.js";
+import { ResposeNotSuccessError } from "../../utils/ErrorResponse.js";
 import requestDriver from "../../helpers/requestDriver.js";
+import { decryptData } from "../../services/EncDec.js";
 
 export async function AllMedicalRecords(req,res){
     try {
-        let userType = req.session.type;
         let userId = req.session.userInfo.id;
         
-        if(userType != "patient"){
-            return UnauthorizedError(res);
-        }
 
         const records = await requestDriver(
             {
@@ -25,9 +22,10 @@ export async function AllMedicalRecords(req,res){
             return ResposeNotSuccessError(res, records);
         }
 
+        const decryptedRecords = decryptData(records.data.data, "medical_records", req.session.privateKey);
         return res.status(200).json({
             status: "success",
-            data: records.data.data
+            data: decryptedRecords
         });
     } catch (error) {
         return ResposeNotSuccessError(res, error);

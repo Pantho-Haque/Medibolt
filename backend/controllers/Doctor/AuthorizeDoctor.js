@@ -3,7 +3,7 @@ import { BadRequestError, ResposeNotSuccessError } from "../../utils/ErrorRespon
 
 export async function AuthorizeDoctor(req,res){
     try {
-        let userType = req.session.type;
+        let userType = req.session.userInfo.type;
         let userId = req.session.userInfo.id;
         
         if(userType != "hospital"){

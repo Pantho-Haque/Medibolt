@@ -11,6 +11,7 @@ services:
     command: sh docker-entrypoint.sh
     environment:
       - DATABASE_URL=http://database:5000
+      - AUTH_HEADER_DATABASE=pantho
     volumes:
       - source: ./blockchain_api
         target: /blockchain_api
@@ -49,6 +50,8 @@ services:
         type: volume
     depends_on:
       - database
+      - ipfs_server
+      - blockchainApi
 
   database:
     container_name: database

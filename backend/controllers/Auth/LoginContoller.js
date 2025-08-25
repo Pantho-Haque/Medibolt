@@ -81,13 +81,15 @@ export async function LogIn(req, res) {
 
     user = decryptData(user,processedLogInData.type,privateKey);
     const sessionToken = createSession({
-      userInfo: user,
-      type:processedLogInData.type,
+      userInfo: {
+        ...user,
+        type:processedLogInData.type,
+      },
       publicKey,
       privateKey,
     });
     
-    return res.status(201).json({
+    return res.status(200).json({
       status: "success",
       message: "User created successfully",
       data: { user:serializeData(user), type:processedLogInData.type, token: sessionToken },

@@ -14,7 +14,7 @@ export const ResposeNotSuccessError = (res, response,code=null) => {
       return res.status(statuscode || 500).json({
         status: "error",
         message:
-          response.data?.message || response.message || "Failed to get user",
+          response.data?.message || response.message || "Internal server error",
       });
   }
 };

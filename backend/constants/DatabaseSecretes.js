@@ -1,3 +1,41 @@
-export const SECRETE_FIELDS={
-    "patient": ["address","blood_group","allergies", "chronic_conditions", "current_medications", "insurance_info"],
-}
+export const SECRETE_FIELDS = {
+  patient: [
+    "address",
+    "blood_group",
+    "allergies",
+    "chronic_conditions",
+    "current_medications",
+    "insurance_info",
+  ],
+  medical_records: [
+    "file_link",
+    "file_name",
+    "file_type",
+    "file_size",
+    "description",
+    "issue_date",
+    "title",
+    "record_type",
+  ],
+  request_prescription: [
+    "current_problem",
+    "patient_name",
+    "patient_email",
+    "patient_gender",
+    "patient_blood_group",
+    "patient_allergies",
+    "patient_chronic_conditions",
+    "patient_current_medications",
+    "patient_medical_records",
+  ],
+  prescriptions: [
+    "file_link",
+    "file_name",
+    "file_type",
+    "file_size",
+    "description",
+    "issue_date",
+    "title",
+    "record_type",
+  ]
+};

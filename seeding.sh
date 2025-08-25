@@ -246,4 +246,35 @@ DOCTOR4_RESPONSE=$(curl --location 'http://localhost:16000/api/v1/auth/signup' \
 }')
 echo "Doctor 4 created: $DOCTOR4_RESPONSE"
 
+# Extract Patient 1 token
+PATIENT1_TOKEN=$(echo $PATIENT1_RESPONSE | grep -o '"token":"[^"]*' | cut -d'"' -f4)
+echo "Patient 1 token: $PATIENT1_TOKEN"
+
+# Create medical records for Patient 1
+echo "Creating medical records for Patient 1..."
+
+# Medical Record 1
+echo "Creating Medical Record 1 for Patient 1..."
+MEDICAL_RECORD1_RESPONSE=$(curl --location 'http://localhost:16000/api/v1/patients/add-medical-record' \
+--header 'Authorization: Bearer '"$PATIENT1_TOKEN"'' \
+--form 'record_type="report"' \
+--form 'title="Annual Blood Test Results"' \
+--form 'issue_date="2025-08-25T08:30:00Z"' \
+--form 'description="Routine blood work results from the annual check-up."' \
+--form 'file=@"/Users/guess/Downloads/download.jpeg"')
+echo "Medical Record 1 created: $MEDICAL_RECORD1_RESPONSE"
+
+# Medical Record 2
+echo "Creating Medical Record 2 for Patient 1..."
+MEDICAL_RECORD2_RESPONSE=$(curl --location 'http://localhost:16000/api/v1/patients/add-medical-record' \
+--header 'Authorization: Bearer '"$PATIENT1_TOKEN"'' \
+--form 'record_type="report"' \
+--form 'title="Chest X-Ray Examination"' \
+--form 'issue_date="2025-09-15T14:20:00Z"' \
+--form 'description="Chest X-ray for respiratory health assessment."' \
+--form 'file=@"/Users/guess/Downloads/download.jpeg"')
+echo "Medical Record 2 created: $MEDICAL_RECORD2_RESPONSE"
+
+
+
 echo "MediBolt seeding completed successfully!"

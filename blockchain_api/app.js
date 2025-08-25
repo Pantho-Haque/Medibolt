@@ -51,7 +51,7 @@ async function initializeBlockchain() {
       route: "/read/blockchain",
       method: "GET"
     });
-    console.log(checkDatabaseForChain.data);
+    
     if (checkDatabaseForChain.success && checkDatabaseForChain.data && checkDatabaseForChain.data.data.length > 0) {
       console.log(`Found ${checkDatabaseForChain.data.data.length} blocks in database`);
       try {

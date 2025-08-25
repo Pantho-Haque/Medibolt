@@ -79,12 +79,12 @@ export function encryptData(data,tableName, publicKey) {
   if(Array.isArray(data)){
     return data.map(item => encryptData(item,tableName, publicKey));
   }
-
+  
   if(typeof data === 'object' && data !== null){
     const encryptedData = { ...data };
     fields.forEach(field => {
       if (field in data) {
-        encryptedData[field] = ENCRYPT(data[field], publicKey);
+         if(data[field]) encryptedData[field] = ENCRYPT(String(data[field]), publicKey);
       }
     });
     return encryptedData;
@@ -106,7 +106,7 @@ export function decryptData(data,tableName, privateKey) {
     const decryptedData = { ...data };
     fields.forEach(field => {
       if (field in data) {
-        decryptedData[field] = DECRYPT(data[field], privateKey);
+        if(data[field]) decryptedData[field] = DECRYPT(data[field], privateKey);
       }
     });
     return decryptedData;

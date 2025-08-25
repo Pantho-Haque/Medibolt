@@ -1,21 +1,55 @@
-```
-so the idea behind my project is to store medical data of a patient and he can consult doctor and there has to be a hosputal entity who authors the doctors and provide diagnostics support as well ...
+to let you know ... i am writting a paper now on  and i need your help ... 
+so the thing is i  will give you the context of my work in some portion by portion .>... 
+your initial work is to consume them 
+after that i tell you ... 
+i will give you a latex code  and your work will be to change the context of that latext code  to my context of work ... 
+thats all i need from you ... 
+help me and remember dont lose the format or the structure of the code ... the headers will remain same but the contents will be ... 
+in case of images .. you can put as it is... or you can have a diagram for me on latex code so that it looks visually more appealing...
+so ok ... lets get started? 
+
+so the idea behind my project is to store medical data of a patient and he can consult doctor and there has to be a hospital entity who authors the doctors and provide diagnostics support as well ...
 
 in the implementation ..
-i have built a blockchain server with express ... its a basic js linkedlist type of server that only tracts the usefull events like login signup , update any kind of data in the database ... it will work as a activity log.. which is immutable, i will save all the blocks data into the database as well ... so that if server goes down .. it wont be a problem. i will have a web interface to see the updates on blockchain <concern- what will be the data format in each block ? make the format flexible so that i can easily make it visualize and help me to reach my goal>
+i have built a blockchain server with express ... its a basic js linkedlist type of server that only tracks the usefull events like login signup , update any kind of data in the database ... it will work as a activity log.. which is immutable, i will save all the blocks data into the database as well ... so that if server goes down .. it wont be a problem. i will have a web interface to see the updates on blockchain
 
-for the authentication ... i have created another express server ... but here it is the main backend which will communicate with other services... like blockchain or databse or ipfs ... what ever it is ... in the auth technique... i have took user email and password ... with a random salt i put it on the pbkdf2 and make a hash from it ... then i feed it to the ecc to make a pair of keys ... now the keys will be stored in session and each data that is stored in the database will also be decrypted by the  public key ... as when we store them we will make them encrypted using private key ... i have planed not to save the eys to the database , only the salt will be saved . so that everytime user login theserver generates the key pair again and stores them in the session to maintain data communication <concrn- which data should i store other than personal info of a user ... like a doctors profile must be visible for a patients. and ask for the prescription. also i have. a plan to show the list of doctors under a hospital and the hospitals also have the  ability to authorize a doctor , so i need a complete database schema that will help me to understand the flow of data i should implement on my system. for now only think every user only has their name and nothing else , i will replicate them lates... you just think about the data encryption and decryption mechanism which key or how the values will be stored will encryption and on what way i can retrieev them back even if i dont have doctors public key >
-```
+for the authentication ... i have created another express server ... but here it is the main backend which will communicate with other services... like blockchain or databse or ipfs ... what ever it is ... in the auth technique... i have took user email and password ... with a random salt i put it on the pbkdf2 and make a hash from it ... then i feed it to the ecc to make a pair of keys ... now the keys will be stored in session and each data that is stored in the database will also be decrypted by the  public key ... as when we store them we will make them encrypted using private key ... i have planed not to save the eys to the database , only the salt,email and public key will be saved . so that everytime user login theserver generates the key pair again and stores them in the session to maintain data communication. a doctors profile must be visible for a patients. and ask for the prescription. show the list of doctors under a hospital and the hospitals also have the  ability to authorize a doctor
 
+Part 2 — Authentication process
+- Signup 
+  - Derives cryptographic keys from credentials using services/KeyGenerationService.js:
+    • PBKDF2(email+password, random 32‑byte salt, 100,000 iterations, sha256) → 32‑byte seedBuffer
+    • secp256k1 keypair generated deterministically from the seed (elliptic EC library)
+  - Persists user via database service with fields: email, salt, public_key, and the rest of the profile. Patient profile fields that are sensitive are encrypted before storage (see Part 3). On success, an in‑memory session is created and a session token is returned to the client.
+- Login
+  - Validates email, password, and user type; fetches user by email from the database service.
+  - Re‑derives the same seed using the stored salt; reconstructs the secp256k1 keypair; verifies the derived public_key matches the one stored for that user. This password‑based public‑key match is the authentication gate.
+  - Decrypts the user’s encrypted fields using the derived private key, then creates a new session and returns a session token and sanitized user to the client.
+- Sessions and authorization:
+  - services/SessionService.js issues a random 32‑byte hex token with a default TTL of 30 minutes and stores the session in an in‑memory Map. tokens are passed by the frontend in the Authorization: Bearer <token> header.
+  - middlewares/AuthMiddleware.js validates the token on each protected request and injects req.session (userInfo, type, public/private keys). Protected routes include patients’ medical‑record endpoints and doctor authorization actions.
+  - Note: Sessions are in‑memory and will reset on server restart; this backend does not use JWTs.
 
+Part 3 — Encryption and decryption process
+- Key derivation and identity: system deterministically derives a secp256k1 keypair from email+password+salt. The salt and public_key are stored server‑side; the private key is reconstructed only when the user supplies the correct password (during login) and is kept only in memory (session).
+- Field‑level encryption for storage:
+  - Scheme: ECIES‑style hybrid.
+    • A fresh ephemeral EC keypair is generated per encryption.
+    • ECDH with the recipient’s (user’s) public_key derives a shared secret.
+    • The shared secret is hashed with SHA‑256 to produce a 32‑byte AES‑256 key.
+    • Data is encrypted with AES‑256‑CBC using a random 16‑byte IV.
+    • Output is a JSON string containing { ephemeralPublicKey, iv, ciphertext } (all hex), which is safe to store in the database.
+  - Decryption reverses the process using the user’s private key from the session.
+  - Batch helpers encryptData/decryptData apply this transformation to specific fields.system removes public_key and salt before returning user objects to clients.
+- IPFS and encryption: Uploaded files are not encrypted by this backend; only their links and metadata are stored by encrypting.
+- Future direction (quantum‑resistant hybrid): services/kyberECIES.js demonstrates a compatible extension that mixes a (mock) Kyber KEM with ECIES to derive a combined key, maintaining the same ciphertext shape for backward compatibility. This is not yet wired into controllers but shows the planned path toward post‑quantum hardening. test_encryption.js demonstrates the current EncDec flow.
 
-```
 {
   "patient": {
     "id": "uuid",
-    "name": "string",
     "public_key": "string",
     "salt": "string",
+    "name": "string",
     "email": "string",
     "date_of_birth": "date",
     "gender": "enum ['male', 'female', 'other']",
@@ -32,12 +66,12 @@ for the authentication ... i have created another express server ... but here it
 
   "doctor": {
     "id": "uuid",
-    "hospital_id": "uuid -> hospital.id",
-    "authorized": "boolean",
-    "name": "string",
     "public_key": "string",
     "salt": "string",
     "email": "string",
+    "name": "string",
+    "hospital_id": "uuid -> hospital.id",
+    "authorized": "boolean",
     "speciality": "string",
     "license_number": "string",
     "experience_years": "int",
@@ -49,19 +83,19 @@ for the authentication ... i have created another express server ... but here it
 
   "hospital": {
     "id": "uuid",
-    "name": "string",
     "public_key": "string",
     "salt": "string",
     "email": "string",
+    "name": "string",
     "license_number": "string",
     "address": "text",
     "phone": "string",
     "website": "string",
     "established_year": "int",
-    "accreditation": "json [{'body': 'JCI', 'valid_until': '2025-12-31'}]",
+    "accreditation": "string [{'body': 'JCI', 'valid_until': '2025-12-31'}]",
     "pharmacy_available": "boolean",
     "lab_services": "boolean",
-    "coordinates": "json {'lat': 40.7128, 'lng': -74.0060}",
+    "coordinates": "string {'lat': 40.7128, 'lng': -74.0060}",
     "created_at": "timestamp",
     "updated_at": "timestamp"
   },
@@ -82,9 +116,12 @@ for the authentication ... i have created another express server ... but here it
         "id": "uuid",
         "patient_id": "uuid -> patient.id",
         "record_type": "enum ['lab_report', 'xray', 'mri', 'prescription']",
-        "file_path": "string (IPFS hash for files)",
+        "file_name": "string",
+        "file_type": "string",
+        "file_size": "int",
+        "file_link": "string (IPFS hash for files)",
         "description": "text",
-        "record_hash": "string (for blockchain)",
+        "isDeleted": "boolean",
         "created_at": "timestamp"
     },
     "diagnostics": {
@@ -93,49 +130,69 @@ for the authentication ... i have created another express server ... but here it
         "hospital_id": "uuid -> hospital.id",
         "doctor_id": "uuid -> doctor.id",
         "test_type": "string",
-        "file_path": "string (IPFS hash)",
+        "file_link": "string (IPFS hash)",
         "status": "enum ['ordered', 'completed']",
         "created_at": "timestamp"
     }
 }
-```
 
-```
+thats the database schema for now ...  
+
 {block structure}
 
 "block_structure": {
-    "block_id": "string (uuid)",
-    "timestamp": "ISO 8601 timestamp",
-    "previous_hash": "string (SHA-256)",
-    "current_hash": "string (SHA-256)",
-    "merkle_root": "string (if multiple transactions)",
-    "block_data": {
-      "transaction_id": "string (uuid)",
-      "user_id": "int",
-      "user_type": "enum ['patient', 'doctor', 'hospital']",
-      "action_type": "enum ['create', 'update', 'delete', 'authorize', 'revoke', 'login', 'logout']",
-      "entity_type": "enum ['user', 'patient', 'doctor', 'hospital', 'prescription', 'consultation', 'medical_record']",
-      "entity_id": "int (ID of the affected entity)",
-      "changes": {
-        "fields_modified": "array ['field1', 'field2']",
-        "old_values_hash": "string (hash of old values for verification)",
-        "new_values_hash": "string (hash of new values for verification)"
-      },
-      "metadata": {
-        "ip_address": "string (hashed for privacy)",
-        "user_agent": "string (hashed)",
-        "session_id": "string (hashed)",
-        "hospital_context": "int (if action performed in hospital context)"
-      },
-      "verification": {
-        "signature": "string (digital signature)",
-        "public_key_hash": "string (hash of public key used)"
-      }
-    }
-  },
-```
+  "block_id": "string (uuid)",
+  "timestamp": "ISO 8601 timestamp",
+  "previous_hash": "string (SHA-256)",
+  "current_hash": "string (SHA-256)",
+  "block_data": {
+    "transaction_id": "string (uuid)",
+    "user_id": "int",
+    "user_type": "enum ['patient', 'doctor', 'hospital']",
+    "action_type": "enum ['create', 'update', 'delete', 'authorize', 'revoke', 'login', 'logout']",
+    "entity_type": "enum ['user', 'patient', 'doctor', 'hospital', 'prescription', 'consultation', 'medical_record']",
+    "entity_id": "int (ID of the affected entity)",
+    "changes": {
+      "fields_modified": "array ['field1', 'field2']",
+      "old_values_hash": "string (hash of old values for verification)",
+      "new_values_hash": "string (hash of new values for verification)"
+    },
+  }
+}
 
-```
+Executive Summary
+MediBolt is a multi-service, security-first healthcare data platform designed for clinicians and patients to manage medical records, prescriptions, and profiles. It combines a typed PostgreSQL data layer, robust Node.js APIs, strong authentication, and hybrid cryptography to protect sensitive health data end-to-end.
+
+System Architecture
+Backend API Service (16000)
+Express.js service for domain/business logic, authentication, and secure endpoints.
+Database API Service (5000/12000)
+Kysely ORM over PostgreSQL with CRUD controllers and schema-aware querying.
+Blockchain API Service
+Integrates with cryptographic workflows for verifiable data artifacts.
+PostgreSQL
+Central relational store backing all services.
+Docker Compose
+Multi-container orchestration, shared networks, and developer-friendly volumes.
+Technology Stack
+Language & Runtime: Node.js (ES Modules; "type": "module")
+Framework: Express.js (backend/)
+Database: PostgreSQL + Kysely ORM
+Auth & Sessions: Bearer tokens + in-memory session store
+Security/Crypto: ECC (secp256k1) hybrid encryption (ECDH + AES-256-CBC)
+Serialization: Response sanitization to remove sensitive fields
+DevOps: Docker, docker-compose, environment-driven config
+Validation: UUID regex validation for strict ID handling
+API Style: RESTful controllers with flexible filtering (ILIKE + exact matches)
+
+Core Features
+Doctor/Patient/Hospital management with UUID-backed identifiers for integrity
+Prescription & Medical Record workflows with relational joins and typed queries
+Secure authentication via Bearer token middleware and session validation
+Privacy-first responses with serialization that strips secrets (e.g., password, keys)
+Smart search combining fuzzy ILIKE for strings and exact matching for UUIDs
+Hybrid encryption for payloads to ensure forward secrecy and replay protection
+
 {
   "encryption_levels": {
     "level_1_public": {
@@ -251,4 +308,42 @@ for the authentication ... i have created another express server ... but here it
     ]
   }
 }
-```
+
+## Blockchain Ledger
+A tamper-evident audit log that records important application events and proves their order and integrity.
+
+- **Purpose**
+  - Track create/update/delete/authorize/login/logout events as verifiable blocks.
+  - Keep patient data private by hashing before/after values (no raw data stored in the ledger).
+
+- **What a block contains**
+  - Header: block_id (UUID), timestamp (ISO‑8601), previous_hash, current_hash.
+  - Transaction (block_data): transaction_id (UUID), user_id + user_type, action_type, entity_type + entity_id, and changes { fields_modified[], old_values_hash, new_values_hash }.
+
+- **How a block is created**
+  1) Capture an event (e.g., doctor updates prescription).
+  2) Build a transaction with who/what/hashed diffs.
+  3) Assemble header with previous_hash of the latest block.
+  4) Mine (proof‑of‑work): find a nonce so current_hash meets a leading‑zeros target.
+  5) Difficulty auto‑retargets toward ~1 second per block.
+  6) Append to chain and persist to the database.
+
+- **Validation & security checks**
+  - Recompute and verify current_hash from canonical, deterministic inputs.
+  - Ensure previous_hash links to the parent; enforce bounded difficulty drift.
+  - Verify the PoW predicate (leading‑zero target); prefer cumulative work in adversarial cases.
+  - Canonical serialization and monotonic timestamps to avoid ambiguous encodings or time‑warp tricks.
+
+- **Database persistence**
+  - Append‑only storage for committed blocks; uniqueness on current_hash.
+  - Track the canonical head; use confirmation depth for practical finality.
+  - Periodic DB↔chain audits; recompute and compare the entire hash chain.
+
+```mermaid
+flowchart TD
+  A[Important event occurs] --> B[Build transaction: who/what + hashed diffs]
+  B --> C[Assemble block header with previous_hash]
+  C --> D[Mine nonce (PoW) until leading‑zero hash]
+  D -->|Found| E[Append block to chain]
+  E --> F[Persist block into database]
+  F --> G[Periodic validation and audits]

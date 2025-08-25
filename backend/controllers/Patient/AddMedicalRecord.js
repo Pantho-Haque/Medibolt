@@ -1,14 +1,11 @@
-import { ResposeNotSuccessError, UnauthorizedError } from "../../utils/ErrorResponse.js";
+import { ResposeNotSuccessError } from "../../utils/ErrorResponse.js";
 import requestDriver from "../../helpers/requestDriver.js";
+import { encryptData } from "../../services/EncDec.js";
 
 export async function AddMedicalRecord(req, res) {
     try {
-        let userType = req.session.type;
-        let userId = req.session.userInfo.id;
+        let patientInfo = req.session.userInfo;
         
-        if(userType != "patient"){
-            return UnauthorizedError(res);
-        }
 
         if (!req.file || !req.file.ipfsLink) {
             return res.status(400).json({
@@ -19,20 +16,23 @@ export async function AddMedicalRecord(req, res) {
 
         const { originalname:file_name, mimetype:file_type, size:file_size, ipfsLink:file_link } = req.file;
 
+        const payload = {
+            patient_id: patientInfo.id,
+            file_name,
+            file_type,
+            file_size,
+            file_link,
+            title:req.body.title,
+            issue_date:req.body.issue_date,
+            record_type:req.body.record_type,
+            description:req.body.description,
+        }
         const response = await requestDriver(
             {
                 base:"database",
                 route:`/write/medical_records`,
                 method:"POST",
-                data:{
-                    patient_id: userId,
-                    file_name,
-                    file_type,
-                    file_size,
-                    file_link,
-                    record_type:req.body.record_type,
-                    description:req.body.description,
-                }
+                data:encryptData(payload,"medical_records",req.session.publicKey)
             }
         );
 

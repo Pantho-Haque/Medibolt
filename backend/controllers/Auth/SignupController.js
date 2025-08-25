@@ -11,7 +11,11 @@ import {
 } from "../../services/KeyGenerationService.js";
 import { createSession } from "../../services/SessionService.js";
 import checkFieldsExists from "../../utils/checkFieldsExists.js";
-import { signupRequiredFieldsForPatients, signupRequiredFieldsForDoctors, signupRequiredFieldsForHospitals } from "../../constants/requiredFields.js";
+import {
+  signupRequiredFieldsForPatients,
+  signupRequiredFieldsForDoctors,
+  signupRequiredFieldsForHospitals,
+} from "../../constants/requiredFields.js";
 import { serializeData } from "../../helpers/serializeData.js";
 import { encryptData } from "../../services/EncDec.js";
 
@@ -31,7 +35,7 @@ export function ValidateSignUpData(req, res, next) {
       throw Error(`Missing required field: type`);
     }
     let payload;
-    
+
     if (req.body.type === "patient") {
       checkFieldsExists(req.body, signupRequiredFieldsForPatients);
       payload = {
@@ -110,7 +114,7 @@ export async function Signup(req, res) {
         email: processedUser.email,
         salt: salt,
         public_key: publicKey,
-        ...encryptData(processedUser.others,processedUser.type, publicKey),
+        ...encryptData(processedUser.others, processedUser.type, publicKey),
       },
     });
 
@@ -119,16 +123,23 @@ export async function Signup(req, res) {
     }
 
     const sessionToken = createSession({
-      userInfo: response.data.data,
-      type:processedUser.type,
+      userInfo: {
+        ...response.data.data,
+        ...processedUser.others,
+        type: processedUser.type,
+      },
       publicKey,
       privateKey,
     });
-    
+
     return res.status(201).json({
       status: "success",
       message: "User created successfully",
-      data: { user: serializeData(response.data.data), type:processedUser.type, token: sessionToken },
+      data: {
+        user: serializeData(response.data.data),
+        type: processedUser.type,
+        token: sessionToken,
+      },
     });
   } catch (error) {
     return InternalServerError(res, error);

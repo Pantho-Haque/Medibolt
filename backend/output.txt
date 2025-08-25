@@ -1,0 +1,57 @@
+Medibolt backend – knowledge-sharing storyline
+
+Part 1 — Flow of the app
+- Entry and server: server.js starts Express on port 5000. app.js initializes JSON parsing and CORS, then mounts the versioned routers (routes/routes.js).
+- Routing layout: routes.js mounts:
+  - /api/v1/auth → routes/authRouter.js (signup, login, profile)
+  - /api/v1/doctors → routes/doctorsRouter.js (list, details, authorize doctor)
+  - /api/v1/hospitals → routes/hospitalsRouter.js (list, details, doctors by hospital)
+  - /api/v1/patients → routes/patientsRouter.js (add medical record, list records, record by id)
+  A catch‑all returns a 404 JSON response for unknown routes.
+- Request flow from frontend to backend:
+  1) The frontend issues HTTP requests to the above endpoints with JSON bodies; authenticated routes include Authorization: Bearer <token>.
+  2) app.js parses JSON and applies CORS; each route hits its controller.
+  3) For authenticated routes, middlewares/AuthMiddleware.js verifies the session token and attaches req.session (userInfo, type, keys).
+  4) Controllers orchestrate work and call downstream services via helpers/requestDriver.js, which is a wrapper around axios. It builds absolute URLs from environment variables (DATABASE_URL, BLOCKCHAIN_API_URL, IPFS_API_URL) and attaches service‑specific Authorization headers from AUTH_HEADER_DATABASE / AUTH_HEADER_BLOCKCHAIN.
+- Database writes/reads: All persistence is performed by an external “database service” over HTTP using requestDriver. Patterns:
+  - Reads: GET /read/<table> with query params like email, id_exact, hospital_id_exact, patient_id_exact.
+  - Writes: POST /write/<table> for creating, and PUT /update/<table> for updating (e.g., authorizing a doctor).
+  - Responses are normalized; before sending user objects back to the frontend, helpers/serializeData.js strips sensitive fields like public_key and salt.
+- File upload and IPFS storage: Patients can upload medical records via POST /api/v1/patients/add-medical-record.
+  - utils/uploadConfig.js uses multer in memoryStorage to accept and validate file types (images, PDF, doc(x), xls(x), txt, DICOM) with a 10MB limit.
+  - The same middleware then calls helpers/ipfsUploader.js to stream the file buffer to the configured IPFS API (IPFS_API_URL, default http://localhost:5001) and returns an IPFS gateway link (IPFS_GATEWAY_OUTSIDE, default https://ipfs.io/ipfs). That link is attached to req.file.ipfsLink.
+  - controllers/Patient/AddMedicalRecord.js persists the file metadata plus the IPFS link to the database service.
+- Domain endpoints:
+  - Doctors: list and fetch details; a hospital can authorize a doctor (controllers/Doctor/AuthorizeDoctor.js → PUT /update/doctors authorized=true after checks).
+  - Hospitals: list, details, and list doctors by hospital id.
+  - Patients: add/list/view medical records (all behind AuthMiddleware).
+- Blockchain tracking (planned): A dedicated router stub exists at routes/blockchainRouter.js describing endpoints for viewing raw blocks, activity logs, and record verification. requestDriver is already prepared to talk to a blockchain service (BLOCKCHAIN_API_URL, AUTH_HEADER_BLOCKCHAIN), but blockchain routes are not yet mounted in routes/routes.js. The intended flow is that critical actions (e.g., medical record creation, doctor authorization) emit audit events to the blockchain service for tamper‑evident tracking.
+
+Part 2 — Authentication process
+- Signup 
+  - Derives cryptographic keys from credentials using services/KeyGenerationService.js:
+    • PBKDF2(email+password, random 32‑byte salt, 100,000 iterations, sha256) → 32‑byte seedBuffer
+    • secp256k1 keypair generated deterministically from the seed (elliptic EC library)
+  - Persists user via database service with fields: email, salt, public_key, and the rest of the profile. Patient profile fields that are sensitive are encrypted before storage (see Part 3). On success, an in‑memory session is created and a session token is returned to the client.
+- Login
+  - Validates email, password, and user type; fetches user by email from the database service.
+  - Re‑derives the same seed using the stored salt; reconstructs the secp256k1 keypair; verifies the derived public_key matches the one stored for that user. This password‑based public‑key match is the authentication gate.
+  - Decrypts the user’s encrypted fields using the derived private key, then creates a new session and returns a session token and sanitized user to the client.
+- Sessions and authorization:
+  - services/SessionService.js issues a random 32‑byte hex token with a default TTL of 30 minutes and stores the session in an in‑memory Map. tokens are passed by the frontend in the Authorization: Bearer <token> header.
+  - middlewares/AuthMiddleware.js validates the token on each protected request and injects req.session (userInfo, type, public/private keys). Protected routes include patients’ medical‑record endpoints and doctor authorization actions.
+  - Note: Sessions are in‑memory and will reset on server restart; this backend does not use JWTs.
+
+Part 3 — Encryption and decryption process
+- Key derivation and identity: system deterministically derives a secp256k1 keypair from email+password+salt. The salt and public_key are stored server‑side; the private key is reconstructed only when the user supplies the correct password (during login) and is kept only in memory (session).
+- Field‑level encryption for storage:
+  - Scheme: ECIES‑style hybrid.
+    • A fresh ephemeral EC keypair is generated per encryption.
+    • ECDH with the recipient’s (user’s) public_key derives a shared secret.
+    • The shared secret is hashed with SHA‑256 to produce a 32‑byte AES‑256 key.
+    • Data is encrypted with AES‑256‑CBC using a random 16‑byte IV.
+    • Output is a JSON string containing { ephemeralPublicKey, iv, ciphertext } (all hex), which is safe to store in the database.
+  - Decryption reverses the process using the user’s private key from the session.
+  - Batch helpers encryptData/decryptData apply this transformation to specific fields.system removes public_key and salt before returning user objects to clients.
+- IPFS and encryption: Uploaded files are not encrypted by this backend; only their links and metadata are stored by encrypting.
+- Future direction (quantum‑resistant hybrid): services/kyberECIES.js demonstrates a compatible extension that mixes a (mock) Kyber KEM with ECIES to derive a combined key, maintaining the same ciphertext shape for backward compatibility. This is not yet wired into controllers but shows the planned path toward post‑quantum hardening. test_encryption.js demonstrates the current EncDec flow.
