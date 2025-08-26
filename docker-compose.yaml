@@ -22,7 +22,30 @@ services:
         type: volume
     depends_on:
       - database
-    
+  frontend:
+    container_name: frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    working_dir: /frontend
+    command: sh docker-entrypoint.sh
+    environment:
+      - VITE_BACKEND_URL=http://localhost:16000
+    volumes:
+      - source: ./frontend
+        target: /frontend
+        type: bind
+
+      - source: frontend
+        target: /frontend/node_modules
+        type: volume
+    ports:
+      - target: 3000
+        published: 3000
+        protocol: tcp
+    depends_on:
+      - backendApi
+
   backendApi:
     container_name: backend_api
     image: backend_api
@@ -106,6 +129,7 @@ services:
     
 volumes:
   blockchain_api:
+  frontend:
   backend:
   database:
   postgres_data:

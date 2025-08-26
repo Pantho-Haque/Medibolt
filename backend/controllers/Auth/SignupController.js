@@ -18,6 +18,7 @@ import {
 } from "../../constants/requiredFields.js";
 import { serializeData } from "../../helpers/serializeData.js";
 import { encryptData } from "../../services/EncDec.js";
+import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 
 export function ValidateSignUpData(req, res, next) {
   try {
