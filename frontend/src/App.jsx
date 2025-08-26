@@ -11,6 +11,8 @@ import Notification from "./components/ui/Notification";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import Doctors from "./pages/Doctors.jsx";
+import Hospitals from "./pages/Hospitals.jsx";
 import PatientRoutes from "./pages/patient/index";
 import DoctorDashboard from "./pages/doctor/Dashboard";
 import HospitalDashboard from "./pages/hospital/Dashboard";
@@ -30,6 +32,10 @@ const App = observer(() => {
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/doctors" element={<Doctors />} />
+          <Route path="/doctors/:id" element={<Doctors />} />
+          <Route path="/hospitals" element={<Hospitals />} />
+          <Route path="/hospitals/:id" element={<Hospitals />} />
           <Route path="/patient/*" element={<ProtectedRoute requiredRole="patient"><PatientRoutes /></ProtectedRoute>} />
           <Route path="/doctor/*" element={<ProtectedRoute requiredRole="doctor"><DoctorDashboard /></ProtectedRoute>} />
           <Route path="/hospital/*" element={<ProtectedRoute requiredRole="hospital"><HospitalDashboard /></ProtectedRoute>} />

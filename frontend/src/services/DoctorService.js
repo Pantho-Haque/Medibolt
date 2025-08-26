@@ -5,6 +5,18 @@ import requestDriver from '../utils/requestDriver';
  */
 export const DoctorService = {
   /**
+   * List all doctors (public)
+   * @returns {Promise}
+   */
+  listAll: async () => {
+    return await requestDriver({
+      base: 'backend',
+      route: '/api/v1/doctors',
+      method: 'GET'
+    });
+  },
+
+  /**
    * Get doctor's pending prescription requests
    * @returns {Promise} - Promise with response data
    */
@@ -45,14 +57,17 @@ export const DoctorService = {
     });
   },
 
+  
+
   /**
-   * Get doctor's patients
-   * @returns {Promise} - Promise with response data
+   * Get a doctor's public profile by ID (public)
+   * @param {string} doctorId
+   * @returns {Promise}
    */
-  getPatients: async () => {
+  getById: async (doctorId) => {
     return await requestDriver({
       base: 'backend',
-      route: '/doctor/patients',
+      route: `/api/v1/doctors/with-id/${doctorId}`,
       method: 'GET'
     });
   }

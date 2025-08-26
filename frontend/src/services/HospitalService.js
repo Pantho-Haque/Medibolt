@@ -5,6 +5,18 @@ import requestDriver from '../utils/requestDriver';
  */
 export const HospitalService = {
   /**
+   * List all hospitals (public)
+   * @returns {Promise}
+   */
+  listAll: async () => {
+    return await requestDriver({
+      base: 'backend',
+      route: '/api/v1/hospitals',
+      method: 'GET'
+    });
+  },
+
+  /**
    * Get hospital doctors
    * @returns {Promise} - Promise with response data
    */
@@ -12,6 +24,19 @@ export const HospitalService = {
     return await requestDriver({
       base: 'backend',
       route: '/hospital/doctors',
+      method: 'GET'
+    });
+  },
+
+  /**
+   * Get doctors by hospital ID (public)
+   * @param {string} hospitalId
+   * @returns {Promise}
+   */
+  getDoctorsByHospitalId: async (hospitalId) => {
+    return await requestDriver({
+      base: 'backend',
+      route: `/api/v1/hospitals/${hospitalId}/doctors-list`,
       method: 'GET'
     });
   },
@@ -53,3 +78,4 @@ export const HospitalService = {
     });
   }
 };
+

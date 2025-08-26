@@ -36,13 +36,22 @@ const Dashboard = observer(() => {
           </svg>
         </div>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {isLoggedIn && (
+          {isLoggedIn ? (
             <div className="absolute right-4 top-4 sm:right-6 lg:right-8">
               <button
                 onClick={() => navigate(`/${role.toLowerCase()}/dashboard`)}
                 className="inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-primary-700 shadow-sm hover:bg-primary-50"
               >
                 Go to Dashboard
+              </button>
+            </div>
+          ) : (
+            <div className="absolute right-4 top-4 sm:right-6 lg:right-8">
+              <button
+                onClick={() => navigate('/login')}
+                className="inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-primary-700 shadow-sm hover:bg-primary-50"
+              >
+                Login
               </button>
             </div>
           )}
@@ -70,77 +79,72 @@ const Dashboard = observer(() => {
               </p>
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="mt-8 grid gap-6 md:grid-cols-2 md:max-w-3xl mx-auto items-stretch">
               {/* Doctor Search */}
-              <div className="rounded-lg bg-white p-6 shadow-md dark:bg-gray-700">
+              <div className="rounded-lg bg-white p-6 shadow-md dark:bg-gray-700 h-full text-center">
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                   Find a Doctor
                 </h3>
                 <div className="mt-4">
-                  <div className="flex rounded-md shadow-sm">
-                    <input
-                      type="text"
-                      name="doctor-search"
-                      id="doctor-search"
-                      className="block w-full min-w-0 flex-1 rounded-md border-gray-300 px-4 py-2 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white sm:text-sm"
-                      placeholder="Search by name, specialty or location"
-                    />
-                    <button
-                      type="button"
-                      className="ml-3 inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      Search
-                    </button>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-800 dark:text-primary-100">
-                      Cardiologist
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-800 dark:text-primary-100">
-                      Neurologist
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-800 dark:text-primary-100">
-                      Pediatrician
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-800 dark:text-primary-100">
-                      Dermatologist
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/doctors')}
+                    className="group relative mx-auto w-full sm:w-auto rounded-2xl p-[2px] bg-gradient-to-r from-primary-500 via-fuchsia-500 to-primary-700 shadow-lg transition-all hover:shadow-primary-500/30 focus:outline-none"
+                  >
+                    <div className="relative flex items-center justify-between rounded-2xl bg-white/90 px-5 py-4 backdrop-blur dark:bg-gray-800/90">
+                      <div className="flex items-center">
+                        <div className="mr-4 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-inner">
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7a4 4 0 118 0v4h1a3 3 0 013 3v2a3 3 0 01-3 3H7a3 3 0 01-3-3v-2a3 3 0 013-3h1V7z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <div className="text-base font-semibold text-gray-900 dark:text-white">Explore Doctors</div>
+                          <div className="text-xs text-gray-600 dark:text-gray-300">Find specialists by name, specialty, or location</div>
+                        </div>
+                      </div>
+                      <div className="ml-4 flex items-center text-primary-700 transition group-hover:translate-x-0.5 dark:text-primary-300">
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </div>
+                      <span className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 blur transition-opacity duration-300 group-hover:opacity-20" style={{background: 'radial-gradient(600px circle at var(--x,50%) var(--y,50%), rgba(255,255,255,0.6), transparent 40%)'}} />
+                    </div>
+                  </button>
                 </div>
               </div>
 
               {/* Hospital Search */}
-              <div className="rounded-lg bg-white p-6 shadow-md dark:bg-gray-700">
+              <div className="rounded-lg bg-white p-6 shadow-md dark:bg-gray-700 h-full text-center">
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                   Find a Hospital
                 </h3>
                 <div className="mt-4">
-                  <div className="flex rounded-md shadow-sm">
-                    <input
-                      type="text"
-                      name="hospital-search"
-                      id="hospital-search"
-                      className="block w-full min-w-0 flex-1 rounded-md border-gray-300 px-4 py-2 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white sm:text-sm"
-                      placeholder="Search by hospital name or location"
-                    />
-                    <button
-                      type="button"
-                      className="ml-3 inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      Search
-                    </button>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-800 dark:text-primary-100">
-                      General Hospital
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-800 dark:text-primary-100">
-                      Specialty Clinic
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-800 dark:text-primary-100">
-                      Emergency Care
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/hospitals')}
+                    className="group relative mx-auto w-full sm:w-auto rounded-2xl p-[2px] bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 shadow-lg transition-all hover:shadow-emerald-500/30 focus:outline-none"
+                  >
+                    <div className="relative flex items-center justify-between rounded-2xl bg-white/90 px-5 py-4 backdrop-blur dark:bg-gray-800/90">
+                      <div className="flex items-center">
+                        <div className="mr-4 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 text-white shadow-inner">
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3m-1 4v5a1 1 0 01-1 1h-4v-4H9v4H5a1 1 0 01-1-1v-5" />
+                          </svg>
+                        </div>
+                        <div>
+                          <div className="text-base font-semibold text-gray-900 dark:text-white">Explore Hospitals</div>
+                          <div className="text-xs text-gray-600 dark:text-gray-300">Browse institutions and view affiliated doctors</div>
+                        </div>
+                      </div>
+                      <div className="ml-4 flex items-center text-emerald-700 transition group-hover:translate-x-0.5 dark:text-emerald-300">
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </div>
+                      <span className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 blur transition-opacity duration-300 group-hover:opacity-20" style={{background: 'radial-gradient(600px circle at var(--x,50%) var(--y,50%), rgba(255,255,255,0.6), transparent 40%)'}} />
+                    </div>
+                  </button>
                 </div>
               </div>
             </div>
