@@ -6,8 +6,8 @@ import { useStores } from '../stores/StoreContext.jsx';
  * Protected Route component that checks if user is authenticated
  * Redirects to login if not authenticated
  */
-export const ProtectedRoute = observer(({ children }) => {
-  const { authStore } = useStores();
+export const ProtectedRoute = observer(({ children , requiredRole }) => {
+  const { authStore, uiStore } = useStores();
   const location = useLocation();
 
   if (authStore.loading) {
@@ -21,6 +21,14 @@ export const ProtectedRoute = observer(({ children }) => {
   if (!authStore.isAuthenticated) {
     // Redirect to login page but save the location they were trying to access
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (requiredRole && authStore.role !== requiredRole) {
+    // Redirect to dashboard if role is not matched
+    // Show notification for role mismatch
+    uiStore.addNotification(`Access denied. Required role: ${requiredRole}`, 'error');
+    return <Navigate to="/dashboard" replace />;
+
   }
 
   return children;
@@ -42,7 +50,17 @@ export const PublicRoute = observer(({ children }) => {
   }
 
   if (authStore.isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    // Redirect to role-specific dashboard
+    switch (authStore.user?.role) {
+      case 'patient':
+        return <Navigate to="/patient/dashboard" replace />;
+      case 'doctor':
+        return <Navigate to="/doctor/dashboard" replace />;
+      case 'hospital':
+        return <Navigate to="/hospital/dashboard" replace />;
+      default:
+        return <Navigate to="/dashboard" replace />;
+    }
   }
 
   return children;

@@ -29,7 +29,7 @@ export const AuthService = {
   register: async (userData) => {
     return await requestDriver({
       base: 'backend',
-      route: '/auth/signup',
+      route: '/api/v1/auth/signup',
       method: 'POST',
       data: userData
     });

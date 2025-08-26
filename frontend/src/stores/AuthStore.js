@@ -6,6 +6,7 @@ class AuthStore {
   isAuthenticated = false;
   loading = false;
   error = null;
+  role = null;
 
   constructor() {
     makeAutoObservable(this);
@@ -25,6 +26,14 @@ class AuthStore {
     this.error = error;
   }
 
+  setRole(role) {
+    this.role = role;
+  }
+
+  get isLoggedIn() {
+    return this.isAuthenticated;
+  }
+
   async login(email, password, type) {
     this.setLoading(true);
     this.setError(null);
@@ -37,11 +46,11 @@ class AuthStore {
         data: { email, password, type }
       });
 
-      console.log(response);
       if (response.success) {
-        const { token, user } = response.data.data;
+        const { token, user,type } = response.data.data;
         localStorage.setItem('authToken', token);
         this.setUser(user);
+        this.setRole(type);
         return { success: true };
       } else {
         this.setError(response.message || 'Login failed');
@@ -102,14 +111,16 @@ class AuthStore {
         route: '/api/v1/auth/profile',
         method: 'GET'
       });
-      console.log(response);
+
       if (response.success) {
         this.setUser(response.data.data);
+        this.setRole(response.data.data.type);
       } else {
         localStorage.removeItem('authToken');
         this.setUser(null);
       }
     } catch (error) {
+      console.log(error);
       localStorage.removeItem('authToken');
       this.setUser(null);
     } finally {

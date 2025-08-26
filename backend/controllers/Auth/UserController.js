@@ -19,7 +19,7 @@ export async function getUser(req,res){
 
         return res.status(200).json({
             status:"success",
-            data:req.session
+            data:serializeData(req.session.userInfo)
         })
 
     } catch (error) {
