@@ -30,9 +30,10 @@ export default async (req, res) => {
         const results = await query.execute();
         
         if (results.length === 0) {
-          return res.status(404).json({
-            status: "Not Found",
-            message: `No records found in table ${table} with the specified criteria`
+          return res.status(200).json({
+            status: "Success",
+            message: `No records found in table ${table} with the specified criteria`,
+            data: []
           });
         }
         

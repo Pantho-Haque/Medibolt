@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { useStores } from "../../stores/StoreContext.jsx";
 import { PatientService } from "../../services/PatientService";
+import PrescriptionRequests from "../../components/pages/PrescriptionRequests";
 
 const PatientDashboard = observer(() => {
   const { authStore, uiStore } = useStores();
@@ -223,6 +224,7 @@ const PatientDashboard = observer(() => {
         ))}
       </div>
 
+      <PrescriptionRequests />
         {/* TODO: List of Requested prescriptions */}
       {/* Recent Medical Records */}
       {/* <div className="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg">

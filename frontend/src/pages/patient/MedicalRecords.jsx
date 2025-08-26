@@ -14,6 +14,7 @@ const MedicalRecords = observer(() => {
     record_type: "General",
     issue_date: new Date().toISOString().split("T")[0]
   });
+  const [selectedFile, setSelectedFile] = useState(null);
 
   useEffect(() => {
     document.title = "Medical Records | MediBolt";
@@ -61,7 +62,17 @@ const MedicalRecords = observer(() => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await PatientService.addMedicalRecord(newRecord);
+      // Build multipart form data
+      const formData = new FormData();
+      formData.append('record_type', newRecord.record_type || 'General');
+      formData.append('title', newRecord.title || '');
+      formData.append('issue_date', newRecord.issue_date || '');
+      formData.append('description', newRecord.description || '');
+      if (selectedFile) {
+        formData.append('file', selectedFile);
+      }
+
+      const response = await PatientService.addMedicalRecord(formData);
       
       if (response.success) {
         uiStore.addNotification("Medical record added successfully", "success");
@@ -72,6 +83,7 @@ const MedicalRecords = observer(() => {
           record_type: "General",
           issue_date: new Date().toISOString().split("T")[0]
         });
+        setSelectedFile(null);
         loadMedicalRecords();
       } else {
         uiStore.addNotification(
@@ -229,6 +241,20 @@ const MedicalRecords = observer(() => {
                             onChange={handleInputChange}
                             className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white sm:text-sm"
                           ></textarea>
+                        </div>
+                        <div className="mb-4">
+                          <label htmlFor="file" className="block text-sm font-medium text-gray-700 dark:text-gray-300">File</label>
+                          <input
+                            type="file"
+                            id="file"
+                            name="file"
+                            accept="image/*,application/pdf"
+                            onChange={(e) => setSelectedFile(e.target.files && e.target.files[0] ? e.target.files[0] : null)}
+                            className="mt-1 block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-4 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
+                          />
+                          {selectedFile && (
+                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Selected: {selectedFile.name}</p>
+                          )}
                         </div>
                       </form>
                     </div>

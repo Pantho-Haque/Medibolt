@@ -19,10 +19,9 @@ const requestDriver = async ({
     // Get auth token from localStorage
     const token = localStorage.getItem('authToken');
     
-    // Set default headers
-    const defaultHeaders = {
-      'Content-Type': 'application/json',
-    };
+    // Infer content type: if FormData, let axios set the boundary
+    const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
+    const defaultHeaders = isFormData ? {} : { 'Content-Type': 'application/json' };
     
     // Add auth token if available
     if (token) {

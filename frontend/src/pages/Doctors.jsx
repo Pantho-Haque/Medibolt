@@ -1,15 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { DoctorService } from '../services/DoctorService'
+import { PatientService } from '../services/PatientService'
+import { useStores } from '../stores/StoreContext.jsx'
 
 const Doctors = () => {
   const { id: doctorId } = useParams()
   const navigate = useNavigate()
+  const { authStore, uiStore } = useStores()
   const [doctors, setDoctors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
+  const [showProblemModal, setShowProblemModal] = useState(false)
+  const [currentProblem, setCurrentProblem] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     document.title = 'Doctors | MediBolt'
@@ -58,42 +64,43 @@ const Doctors = () => {
   }, [doctors, query])
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Doctors</h1>
-          <a href="/dashboard" className="rounded-md bg-primary-600 px-4 py-2 text-white shadow hover:bg-primary-700">Back to Home</a>
-        </div>
+    <>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-6 flex items-center justify-between">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Doctors</h1>
+            <a href="/dashboard" className="rounded-md bg-primary-600 px-4 py-2 text-white shadow hover:bg-primary-700">Back to Home</a>
+          </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {/* Sidebar */}
-          <div className="md:col-span-1">
-            <div className="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
-              <input
-                type="text"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search doctors..."
-                className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-              />
-              {loading ? (
-                <div className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">Loading doctors...</div>
-              ) : error ? (
-                <div className="text-sm text-red-600">{error}</div>
-              ) : (
-                <ul className="max-h-[70vh] space-y-2 overflow-auto pr-1">
-                  {filtered.map(d => (
-                    <li key={d.id}>
-                      <button
-                        onClick={() => {
-                          setSelected(d)
-                          navigate(`/doctors/${d.id}`)
-                        }}
-                        className={`w-full rounded-md px-3 py-2 text-left text-sm transition ${
-                          selected?.id === d.id
-                            ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-200'
-                            : 'hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-800 dark:text-gray-200'
-                        }`}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {/* Sidebar */}
+            <div className="md:col-span-1">
+              <div className="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
+                <input
+                  type="text"
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder="Search doctors..."
+                  className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                />
+                {loading ? (
+                  <div className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">Loading doctors...</div>
+                ) : error ? (
+                  <div className="text-sm text-red-600">{error}</div>
+                ) : (
+                  <ul className="max-h-[70vh] space-y-2 overflow-auto pr-1">
+                    {filtered.map(d => (
+                      <li key={d.id}>
+                        <button
+                          onClick={() => {
+                            setSelected(d)
+                            navigate(`/doctors/${d.id}`)
+                          }}
+                          className={`w-full rounded-md px-3 py-2 text-left text-sm transition ${
+                            selected?.id === d.id
+                              ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-200'
+                              : 'hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-800 dark:text-gray-200'
+                          }`}
                       >
                         <div className="font-medium">{d.name || 'Doctor'}</div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">{d.specialty || d.speciality || 'Specialty N/A'}</div>
@@ -184,17 +191,20 @@ const Doctors = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              const subject = encodeURIComponent('Prescription Request')
-                              const body = encodeURIComponent(
-                                `Hello ${selected.name || 'Doctor'},\n\nI would like to request a prescription.\n\nDoctor ID: ${selected.id}`
-                              )
-                              if (selected.email) {
-                                window.location.href = `mailto:${selected.email}?subject=${subject}&body=${body}`
-                              } else if (selected.phone) {
-                                window.location.href = `tel:${selected.phone}`
-                              } else {
-                                alert('No contact information available for this doctor.')
+                              // 1) Must be logged in
+                              if (!authStore?.isLoggedIn) {
+                                uiStore?.addNotification('Please log in to request a prescription.', 'info')
+                                navigate('/login')
+                                return
                               }
+                              // 2) Must be a patient
+                              if ((authStore?.role || authStore?.user?.type) !== 'patient') {
+                                uiStore?.addNotification('You must be a patient to request a prescription.', 'error')
+                                return
+                              }
+                              // 3) Open modal to collect current problem
+                              setCurrentProblem('')
+                              setShowProblemModal(true)
                             }}
                             className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-medium text-white shadow hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
                             aria-label="Request Prescription"
@@ -249,13 +259,67 @@ const Doctors = () => {
                       </div>
                     )}
                   </div>
-                </>
-              )}
-            </div>
+              </>
+            )}
           </div>
         </div>
       </div>
     </div>
+    </div>
+    {showProblemModal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Describe your current problem</h3>
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">This will be sent to the selected doctor.</p>
+          <textarea
+            value={currentProblem}
+            onChange={(e) => setCurrentProblem(e.target.value)}
+            rows={5}
+            placeholder="Type your current problem..."
+            className="mt-3 w-full rounded-md border border-gray-300 p-3 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          />
+          <div className="mt-4 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowProblemModal(false)}
+              className="rounded-md px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+              disabled={submitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!selected?.id) {
+                  uiStore?.addNotification('No doctor selected.', 'error')
+                  return
+                }
+                const text = currentProblem.trim()
+                if (!text) {
+                  uiStore?.addNotification('Please describe your current problem.', 'error')
+                  return
+                }
+                setSubmitting(true)
+                const res = await PatientService.requestPrescription(selected.id, { current_problem: text })
+                setSubmitting(false)
+                if (res?.success) {
+                  uiStore?.addNotification('Request sent to the doctor successfully.', 'success')
+                  setShowProblemModal(false)
+                  setCurrentProblem('')
+                } else {
+                  uiStore?.addNotification(res?.message || 'Failed to send request.', 'error')
+                }
+              }}
+              className={`rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-primary-700 ${submitting ? 'opacity-70' : ''}`}
+              disabled={submitting}
+            >
+              {submitting ? 'Sending...' : 'Send Request'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   )
 }
 

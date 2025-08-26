@@ -22,11 +22,13 @@ export const PatientService = {
    * @returns {Promise} - Promise with response data
    */
   addMedicalRecord: async (recordData) => {
+    const isForm = typeof FormData !== 'undefined' && recordData instanceof FormData;
     return await requestDriver({
       base: 'backend',
-      route: '/api/v1/patient/add-medical-record',
+      route: '/api/v1/patients/add-medical-record',
       method: 'POST',
-      data: recordData
+      data: recordData,
+      headers: isForm ? { 'Content-Type': 'multipart/form-data' } : {}
     });
   },
 
@@ -35,14 +37,48 @@ export const PatientService = {
    * @param {Object} prescriptionData - Prescription request data
    * @returns {Promise} - Promise with response data
    */
-  requestPrescription: async (prescriptionData) => {
+  requestPrescription: async (doctorId, prescriptionData) => {
     return await requestDriver({
       base: 'backend',
-      route: '/api/v1/patient/request-prescription',
+      route: `/api/v1/patients/request-for-prescription/${doctorId}`,
       method: 'POST',
       data: prescriptionData
     });
   },
+  
+  getPrescriptions: async () => {
+    return await requestDriver({
+      base: 'backend',
+      route: '/api/v1/patients/prescriptions',
+      method: 'GET'
+    });
+  },
+
+/**
+ * Get all prescription requests
+ * @returns {Promise} - Promise with response data
+ */
+getAllPrescriptionRequests: async () => {
+  return await requestDriver({
+    base: 'backend',
+    route: '/api/v1/patients/all-request-for-prescription',
+    method: 'GET'
+  });
+},
+
+/**
+ * Delete a prescription request
+ * @param {string} requestId - ID of the prescription request to delete
+ * @returns {Promise} - Promise with response data
+ */
+deletePrescriptionRequest: async (requestId) => {
+  return await requestDriver({
+    base: 'backend',
+    route: `/api/v1/patients/prescription-request/${requestId}`,
+    method: 'DELETE'
+  });
+},
+
 
   /**
    * Add prescription to medical records
