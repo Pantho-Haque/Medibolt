@@ -347,3 +347,78 @@ flowchart TD
   D -->|Found| E[Append block to chain]
   E --> F[Persist block into database]
   F --> G[Periodic validation and audits]
+
+
+
+
+
+
+
+
+\section*{}
+\begin{center}
+    {\fontsize{14}{1.5}\selectfont \textbf{CHAPTER II}}\\
+    \vspace{12pt}
+    {\fontsize{16}{1.5}\selectfont \textbf{Literature Review}}\\
+    \vspace{12pt}
+    \vspace{12pt}
+\end{center}
+
+\setcounter{section}{2}
+\setcounter{subsection}{0}
+\addcontentsline{toc}{section}{\textbf{CHAPTER II Literature Review}} % Add to ToC
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\setcounter{equation}{0}
+\setlength{\parindent}{0pt}
+
+\subsection{Introduction}{
+Healthcare information systems are undergoing a paradigm shift toward patient-centric, secure, and interoperable data management. Blockchain technology, coupled with advanced cryptographic techniques, has been widely studied as a means to address the long-standing challenges of privacy, auditability, and trust in medical data exchange. This literature review organizes prior work into six thematic areas that underpin the MediBolt architecture: (1) blockchain in healthcare auditability, (2) elliptic curve cryptography (ECC) for identity and access control, (3) hybrid encryption (ECIES + AES) for secure storage, (4) IPFS for decentralized file storage, (5) shared secret distribution for multi-party access, and (6) patient-centric access control and ethical considerations.
+}
+
+\subsection{Blockchain in Healthcare Data Management and Auditability}{
+
+
+
+}
+
+\subsection{Elliptic Curve Cryptography for Identity and Access Control}{
+
+
+MediBolt’s authentication service builds on this by deterministically generating ECC key pairs from user credentials with PBKDF2, avoiding persistent private key storage. Public keys serve as verifiable identities, enabling doctors, patients, and hospitals to sign or decrypt records. This design parallels blockchain’s inherent use of ECC (e.g., Ethereum, Bitcoin) and supports fine-grained, cryptographically verifiable access control.
+}
+
+\subsection{Hybrid Encryption Models in Healthcare}{
+
+
+MediBolt applies a similar ECIES-style scheme: an ephemeral ECC key pair derives a shared secret via ECDH, which is hashed into an AES-256 key. Medical data is encrypted with AES-CBC or AES-GCM, while the session key is securely wrapped with the recipient’s ECC public key. This ensures confidentiality, authenticity, and forward secrecy in storing and transmitting sensitive data.
+}
+
+\subsection{IPFS for Decentralized Medical File Storage}{
+
+
+MediBolt implements IPFS as the primary storage layer for medical records and diagnostic files. Large files such as X-rays, MRI scans, and prescriptions are encrypted, uploaded to IPFS, and referenced via hashes stored in the database and blockchain. This approach preserves confidentiality while ensuring that data remains verifiable and retrievable across distributed nodes.
+}
+
+\subsection{Shared Secret Distribution for Multi-Party Access}{
+In clinical workflows, patients often need to authorize multiple doctors or hospitals to access their data. A common strategy is generating a symmetric session key for each document and encrypting it separately with each recipient’s public key. Haddad et al. (2024) described this approach, where both patient and doctor receive encrypted copies of the same key, ensuring access without direct key sharing \cite{Haddad2024E2EE}.
+
+Beyond simple key wrapping, secret-sharing schemes like Shamir’s Secret Sharing (SSS) are also used in e-health. Ismail et al. (2020) employed SSS across multi-cloud servers to distribute encrypted shares of health records, reconstructable only with a threshold of authorized parties \cite{Ismail2020HSDSA}. MediBolt adopts the first approach by using ECIES for key distribution—patients, doctors, and hospitals each receive their own encrypted copy of the shared session key. This allows flexible access granting and revocation while preserving forward secrecy.
+}
+
+\subsection{Patient-Centric Access Control and Ethical Considerations}{
+ Mhamdi et al. (2022) further proposed a fusion of Role-Based and Attribute-Based Access Control enforced by smart contracts to ensure that data is only accessible to authorized roles with explicit patient consent \cite{Chenthara2020Healthchain}. Ullah et al. (2024) extended this with purpose-based auditing, allowing patients to consent not just to *who* can access their data but also *why* \cite{Ullah2024BlockchainAudit}.
+
+MediBolt embodies these principles by ensuring that patients control decryption keys for their personal data. Hospitals may exercise emergency access through master keys, but such events are logged immutably on the blockchain for post-hoc transparency. This approach resolves ethical concerns of misuse and complies with regulatory principles like GDPR’s right to be forgotten, since actual files reside in IPFS and can be made inaccessible by destroying decryption keys rather than altering blockchain records. Thus, MediBolt aligns with ethical imperatives of transparency, consent, and patient autonomy in healthcare IT.
+}
+
+\subsection{Conclusion}{
+The reviewed literature confirms that MediBolt’s architecture is grounded in state-of-the-art research across blockchain auditability, ECC-based identity, hybrid encryption, decentralized storage, multi-party key sharing, and patient-centric access. While each theme has been explored independently in prior works, MediBolt’s novelty lies in its holistic integration: combining blockchain logging, ECIES-AES encryption, IPFS storage, and patient-centric access policies into one unified healthcare ecosystem. This positions MediBolt as a practical demonstration of research ideas brought together to address real-world challenges in secure and ethical medical data management.
+}
+
+% Bibliography
+\bibliographystyle{IEEEtran}
+\bibliography{references}

@@ -17,7 +17,7 @@ Router.get("/",AllDoctors)
 Router.get("/with-id/:id",DoctorWithId)
 
 Router.use(AuthMiddleware);
-Router.post("/prescribe/:prescription_id",CheckIfDoctor,uploadWithIPFS.single('file'),Prescribe)
+Router.post("/prescribe/:req_prescription_id",CheckIfDoctor,uploadWithIPFS.single('file'),Prescribe)
 Router.get("/prescriptions",CheckIfDoctor,Prescriptions)
 Router.get("/prescriptions-requests",CheckIfDoctor,PrescriptionsRequests)
 Router.post("/reject-prescription-request/:id", CheckIfDoctor,RejectPresctiptionRequest)

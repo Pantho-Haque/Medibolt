@@ -186,6 +186,14 @@ DOCTOR1_RESPONSE=$(curl --location 'http://localhost:16000/api/v1/auth/signup' \
 }')
 echo "Doctor 1 created: $DOCTOR1_RESPONSE"
 
+# Extract Doctor 1 ID
+DOCTOR1_ID=$(echo $DOCTOR1_RESPONSE | grep -o '"id":"[^"]*' | cut -d'"' -f4)
+echo "Doctor 1 ID: $DOCTOR1_ID"
+
+# Extract Doctor 1 token (if present in signup response)
+DOCTOR1_TOKEN=$(echo $DOCTOR1_RESPONSE | grep -o '"token":"[^"]*' | cut -d'"' -f4)
+echo "Doctor 1 token: $DOCTOR1_TOKEN"
+
 # Doctor 2 (Hospital 1)
 echo "Creating Doctor 2 for Hospital 1..."
 DOCTOR2_RESPONSE=$(curl --location 'http://localhost:16000/api/v1/auth/signup' \
@@ -261,7 +269,7 @@ MEDICAL_RECORD1_RESPONSE=$(curl --location 'http://localhost:16000/api/v1/patien
 --form 'title="Annual Blood Test Results"' \
 --form 'issue_date="2025-08-25T08:30:00Z"' \
 --form 'description="Routine blood work results from the annual check-up."' \
---form 'file=@"/Users/guess/Downloads/download.jpeg"')
+--form 'file=@"/Users/guess/Downloads/prescription.png"')
 echo "Medical Record 1 created: $MEDICAL_RECORD1_RESPONSE"
 
 # Medical Record 2
@@ -270,10 +278,103 @@ MEDICAL_RECORD2_RESPONSE=$(curl --location 'http://localhost:16000/api/v1/patien
 --header 'Authorization: Bearer '"$PATIENT1_TOKEN"'' \
 --form 'record_type="report"' \
 --form 'title="Chest X-Ray Examination"' \
---form 'issue_date="2025-09-15T14:20:00Z"' \
+--form 'issue_date="2025-03-15T14:20:00Z"' \
 --form 'description="Chest X-ray for respiratory health assessment."' \
---form 'file=@"/Users/guess/Downloads/download.jpeg"')
+--form 'file=@"/Users/guess/Downloads/prescription.png"')
 echo "Medical Record 2 created: $MEDICAL_RECORD2_RESPONSE"
+
+
+
+## Request prescriptions from Patient 1 to Doctor 1 (4 requests)
+echo "Sending 4 prescription requests from Patient 1 to Doctor 1..."
+
+echo "Request 1..."
+REQ1_RESPONSE=$(curl --location "http://localhost:16000/api/v1/patients/request-for-prescription/$DOCTOR1_ID" \
+--header 'Authorization: Bearer '"$PATIENT1_TOKEN" \
+--header 'Content-Type: application/json' \
+--data '{
+    "current_problem":"Chest discomfort and shortness of breath during exercise"
+}')
+echo "Prescription Request 1 response: $REQ1_RESPONSE"
+
+echo "Request 2..."
+REQ2_RESPONSE=$(curl --location "http://localhost:16000/api/v1/patients/request-for-prescription/$DOCTOR1_ID" \
+--header 'Authorization: Bearer '"$PATIENT1_TOKEN" \
+--header 'Content-Type: application/json' \
+--data '{
+    "current_problem":"Follow-up on blood test anomalies (elevated LDL)"
+}')
+echo "Prescription Request 2 response: $REQ2_RESPONSE"
+
+# Extract 2nd prescription request ID
+PRESC_REQ2_ID=$(echo $REQ2_RESPONSE | grep -o '"id":"[^\"]*' | cut -d'"' -f4)
+echo "2nd Prescription Request ID: $PRESC_REQ2_ID"
+
+echo "Request 3..."
+REQ3_RESPONSE=$(curl --location "http://localhost:16000/api/v1/patients/request-for-prescription/$DOCTOR1_ID" \
+--header 'Authorization: Bearer '"$PATIENT1_TOKEN" \
+--header 'Content-Type: application/json' \
+--data '{
+    "current_problem":"Recurring headaches and dizziness over the last week"
+}')
+echo "Prescription Request 3 response: $REQ3_RESPONSE"
+
+# Extract 3rd prescription request ID
+PRESC_REQ3_ID=$(echo $REQ3_RESPONSE | grep -o '"id":"[^\"]*' | cut -d'"' -f4)
+echo "3rd Prescription Request ID: $PRESC_REQ3_ID"
+
+echo "Request 4..."
+REQ4_RESPONSE=$(curl --location "http://localhost:16000/api/v1/patients/request-for-prescription/$DOCTOR1_ID" \
+--header 'Authorization: Bearer '"$PATIENT1_TOKEN" \
+--header 'Content-Type: application/json' \
+--data '{
+    "current_problem":"Persistent cough and fatigue after seasonal flu"
+}')
+echo "Prescription Request 4 response: $REQ4_RESPONSE"
+
+# Extract 4th prescription request ID
+PRESC_REQ4_ID=$(echo $REQ4_RESPONSE | grep -o '"id":"[^\"]*' | cut -d'"' -f4)
+echo "4th Prescription Request ID: $PRESC_REQ4_ID"
+
+# Doctor 1 rejects the 3rd prescription request
+echo "Doctor 1 rejecting the 3rd prescription request..."
+REJECT_RESPONSE=$(curl --location --request POST "http://localhost:16000/api/v1/doctors/reject-prescription-request/$PRESC_REQ3_ID" \
+--header "Authorization: Bearer $DOCTOR1_TOKEN")
+echo "Reject response: $REJECT_RESPONSE"
+
+# Doctor 1 prescribes for request 2
+echo "Doctor 1 prescribing for prescription request 2..."
+PRESCRIBE2_RESPONSE=$(curl --location --request POST "http://localhost:16000/api/v1/doctors/prescribe/$PRESC_REQ2_ID" \
+--header "Authorization: Bearer $DOCTOR1_TOKEN" \
+--form 'record_type="prescription"' \
+--form 'title="Example prescription for request 2"' \
+--form 'issue_date="2025-08-25T08:30:00Z"' \
+--form 'description="Prescribing based on symptoms from request 2"' \
+--form 'file=@"/Users/guess/Downloads/prescription.png"')
+echo "Prescribe (req 2) response: $PRESCRIBE2_RESPONSE"
+
+# Doctor 1 prescribes for request 4
+echo "Doctor 1 prescribing for prescription request 4..."
+PRESCRIBE4_RESPONSE=$(curl --location --request POST "http://localhost:16000/api/v1/doctors/prescribe/$PRESC_REQ4_ID" \
+--header "Authorization: Bearer $DOCTOR1_TOKEN" \
+--form 'record_type="prescription"' \
+--form 'title="Example prescription for request 4"' \
+--form 'issue_date="2025-08-25T08:30:00Z"' \
+--form 'description="Prescribing based on symptoms from request 4"' \
+--form 'file=@"/Users/guess/Downloads/prescription.png"')
+echo "Prescribe (req 4) response: $PRESCRIBE4_RESPONSE"
+
+
+# Patient 1 adds the 4th prescription to medical records
+echo "Adding 4th prescription to Patient 1's medical records..."
+# Extract 4th prescription ID from prescribe response
+PRESCRIPTION4_ID=$(echo $PRESCRIBE4_RESPONSE | grep -o '"id":"[^\"]*' | cut -d'"' -f4)
+echo "4th Prescription ID: $PRESCRIPTION4_ID"
+
+ADD_TO_RECORDS_RESPONSE=$(curl --location --request POST "http://localhost:16000/api/v1/patients/add-prescription-to-medical-records/$PRESCRIPTION4_ID" \
+--header "Authorization: Bearer $PATIENT1_TOKEN" \
+--header 'Content-Type: application/json')
+echo "Add prescription to medical records response: $ADD_TO_RECORDS_RESPONSE"
 
 
 

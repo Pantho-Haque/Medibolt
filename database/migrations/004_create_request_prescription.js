@@ -18,7 +18,7 @@ export async function up(db) {
     .addColumn('patient_chronic_conditions', 'text')
     .addColumn('patient_current_medications', 'text')
     .addColumn("patient_medical_records", 'text', (col) => col.notNull())
-    .addColumn("status", 'varchar(20)', (col) => col.notNull().check(sql`status IN ('pending', 'approved', 'rejected')`).defaultTo('pending'))
+    .addColumn("status", 'varchar(20)', (col) => col.notNull().check(sql`status IN ('pending','canceled', 'approved', 'rejected')`).defaultTo('pending'))
     .addColumn('created_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
     .addColumn('updated_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
     .execute();

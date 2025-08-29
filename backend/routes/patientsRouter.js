@@ -6,6 +6,7 @@ import { RequestForPrescription } from "../controllers/Patient/RequestForPrescri
 import { Prescriptions } from "../controllers/Patient/Prescriptions.js";
 import { AddPrescriptionToMedicalRecords } from "../controllers/Patient/AddPrescriptionToMedicalRecords.js";
 import { AllRequestForPrescription } from "../controllers/Patient/AllRequestForPrescription.js";
+import { CancelPrescriptionReq } from "../controllers/Patient/CancelPrescriptionReq.js";
 
 import { AuthMiddleware } from "../middlewares/AuthMiddleware.js";
 import uploadWithIPFS from "../utils/uploadConfig.js";
@@ -14,12 +15,13 @@ import { CheckIfPatient } from "../utils/CheckIfPatient.js";
 const Router = express.Router();
 
 
-Router.use(AuthMiddleware);
+Router.use(AuthMiddleware); 
 Router.post("/add-medical-record",CheckIfPatient, uploadWithIPFS.single('file'), AddMedicalRecord)
 Router.get("/all-medical-records",CheckIfPatient, AllMedicalRecords)
 Router.get("/medical-record/:id",CheckIfPatient, MedicalRecordWithId)
 Router.post("/request-for-prescription/:doctor_id",CheckIfPatient, RequestForPrescription)
 Router.get("/all-request-for-prescription",CheckIfPatient, AllRequestForPrescription)
+Router.post("/cancel-prescription-request/:id",CheckIfPatient,CancelPrescriptionReq)
 Router.get("/prescriptions",CheckIfPatient,Prescriptions)
 Router.post("/add-prescription-to-medical-records/:prescription_id",CheckIfPatient,AddPrescriptionToMedicalRecords)
 

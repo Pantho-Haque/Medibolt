@@ -17,6 +17,7 @@ import PatientRoutes from "./pages/patient/index";
 import DoctorRoutes from "./pages/doctor/index";
 import HospitalDashboard from "./pages/hospital/Dashboard";
 import NotFound from "./pages/NotFound";
+import Blockchain from "./pages/Blockchain";
 
 const App = observer(() => {
   const { uiStore } = useStores();
@@ -29,6 +30,7 @@ const App = observer(() => {
 
         <Routes>
           {/* Public Routes */}
+          <Route path="/blockchain" element={<Blockchain />} />
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
           <Route path="/dashboard" element={<Dashboard />} />

@@ -1,6 +1,7 @@
 import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 import requestDriver from "../../helpers/requestDriver.js";
-import { BadRequestError, ResposeNotSuccessError } from "../../utils/ErrorResponse.js";
+import { ResposeNotSuccessError } from "../../utils/ErrorResponse.js";
+import { UnauthorizedError } from "../../utils/ErrorResponse.js";
 
 export async function RejectPresctiptionRequest(req,res){
     try {
@@ -21,12 +22,6 @@ export async function RejectPresctiptionRequest(req,res){
             return ResposeNotSuccessError(res,reqPrescriptionResponse);
         }
         let reqPrescriptionInfo=reqPrescriptionResponse.data.data[0];
-        if(reqPrescriptionInfo.authorized){
-            return res.status(200).json({
-                status:"success",
-                message:"Doctor is already authorized"
-            })
-        }
 
         if(reqPrescriptionInfo.doctor_id != doctorInfo.id){
             return UnauthorizedError(res);

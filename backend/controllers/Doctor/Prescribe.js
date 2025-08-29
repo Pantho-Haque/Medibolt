@@ -8,7 +8,7 @@ import { AddToBlockchain } from "../../helpers/AddToBlockchain.js";
 export async function Prescribe(req,res){
     try {
         let doctorInfo = req.session.userInfo;
-        let prescriptionId = req.params.prescription_id;
+        let req_prescriptionId = req.params.req_prescription_id;
         if (!req.file || !req.file.ipfsLink) {
             return res.status(400).json({
                 status: "error",
@@ -19,15 +19,16 @@ export async function Prescribe(req,res){
         const { originalname:file_name, mimetype:file_type, size:file_size, ipfsLink:file_link } = req.file;
 
         
-        const prescriptionInfo = await GetEntityById("request_prescription",prescriptionId);
-        const patientInfo = await GetEntityById("patients",prescriptionInfo.patient_id);
-        const hospitalInfo = await GetEntityById("hospitals",prescriptionInfo.hospital_id);
+        const reqPrescriptionInfo = await GetEntityById("request_prescription",req_prescriptionId);
+        const patientInfo = await GetEntityById("patients",reqPrescriptionInfo.patient_id);
+        const hospitalInfo = await GetEntityById("hospitals",reqPrescriptionInfo.hospital_id);
 
-        if(prescriptionInfo.doctor_id != doctorInfo.id){
+
+        if(reqPrescriptionInfo.doctor_id != doctorInfo.id){
             return UnauthorizedError(res);
         }
 
-        if(prescriptionInfo.status != "pending"){
+        if(reqPrescriptionInfo.status != "pending"){
             return ResposeNotSuccessError(res,{
                 message:"Prescription is not pending"
             },400);
@@ -39,6 +40,7 @@ export async function Prescribe(req,res){
             patient_id: patientInfo.id,
             doctor_id: doctorInfo.id,
             hospital_id: hospitalInfo.id,
+            pres_req_id: req_prescriptionId,
             file_name,
             file_type,
             file_size,
@@ -75,7 +77,7 @@ export async function Prescribe(req,res){
                 method:"PUT",
                 data:{
                     where:{
-                        id_exact:prescriptionId
+                        id_exact:req_prescriptionId
                     },
                     data:{
                         status:"approved"

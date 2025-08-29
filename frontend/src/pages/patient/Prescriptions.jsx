@@ -6,7 +6,7 @@ const Prescriptions = () => {
   const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  // removed filter state (no backend property to support it)
+  const [addingToRecords, setAddingToRecords] = useState(null);
   const { uiStore } = useStores();
 
   useEffect(() => {
@@ -46,6 +46,26 @@ const Prescriptions = () => {
       month: 'short', 
       day: 'numeric' 
     });
+  };
+  
+  const handleAddToMedicalRecords = async (prescriptionId) => {
+    setAddingToRecords(prescriptionId);
+    try {
+      const response = await PatientService.addPrescriptionToRecords(prescriptionId);
+      if (response.success || response.status === 'success') {
+        uiStore?.addNotification('Prescription added to medical records successfully', 'success');
+        // Update the prescription in the UI to show it's been added to records
+        setPrescriptions(prescriptions.map(p => 
+          p.id === prescriptionId ? {...p, addedToRecords: true} : p
+        ));
+      } else {
+        uiStore?.addNotification(response.message || 'Failed to add prescription to medical records', 'error');
+      }
+    } catch (err) {
+      uiStore?.addNotification('An error occurred while adding to medical records', 'error');
+    } finally {
+      setAddingToRecords(null);
+    }
   };
 
   const humanFileSize = (size) => {
@@ -196,9 +216,37 @@ const Prescriptions = () => {
                   <svg className="h-4 w-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                   Open
                 </a>
-                <button className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 opacity-60 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200" title="Add to Medical Reports" disabled>
-                  <svg className="h-4 w-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                  Add to Medical Reports
+                <button 
+                  onClick={() => handleAddToMedicalRecords(prescription.id)}
+                  disabled={addingToRecords === prescription.id || prescription.addedToRecords}
+                  className={`inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium ${prescription.addedToRecords ? 
+                    'border-gray-300 bg-gray-100 text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400' : 
+                    'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                  title={prescription.addedToRecords ? "Already added to Medical Records" : "Add to Medical Records"}
+                >
+                  {addingToRecords === prescription.id ? (
+                    <>
+                      <svg className="animate-spin h-4 w-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Adding...
+                    </>
+                  ) : prescription.addedToRecords ? (
+                    <>
+                      <svg className="h-4 w-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                      </svg>
+                      Added to Records
+                    </>
+                  ) : (
+                    <>
+                      <svg className="h-4 w-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      Add to Medical Records
+                    </>
+                  )}
                 </button>
               </div>
             </div>

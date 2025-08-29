@@ -29,6 +29,7 @@ export async function AllRequestForPrescription(req, res) {
     const reqPrescriptionsWithDoctorDetails = await Promise.all(reqPrescriptions.map(
       async (reqPrescription) => {
         let prescriptionData = {
+          reqPrescription_id: reqPrescription.id,
           status: reqPrescription.status,
           doctor_id: reqPrescription.doctor_id,
         };

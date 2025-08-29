@@ -10,6 +10,7 @@ export async function up(db) {
     .addColumn('patient_id', 'uuid', (col) => col.references('patients.id').notNull())
     .addColumn('doctor_id', 'uuid', (col) => col.references('doctors.id').notNull())
     .addColumn('hospital_id', 'uuid', (col) => col.references('hospitals.id').notNull())
+    .addColumn('pres_req_id', 'uuid', (col) => col.references('request_prescription.id').notNull())
     .addColumn('record_type', 'text')
     .addColumn("title", 'text', (col) => col.notNull())
     .addColumn("issue_date", 'text', (col) => col.notNull())

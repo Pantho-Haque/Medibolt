@@ -67,30 +67,37 @@ getAllPrescriptionRequests: async () => {
 },
 
 /**
- * Delete a prescription request
- * @param {string} requestId - ID of the prescription request to delete
+ * Cancel a prescription request
+ * @param {string} requestId - ID of the prescription request to cancel
  * @returns {Promise} - Promise with response data
  */
-deletePrescriptionRequest: async (requestId) => {
-  return await requestDriver({
-    base: 'backend',
-    route: `/api/v1/patients/prescription-request/${requestId}`,
-    method: 'DELETE'
-  });
+cancelPrescriptionRequest: async (requestId) => {
+  try {
+    const response = await requestDriver({
+      base: 'backend',
+      route: `/api/v1/patients/cancel-prescription-request/${requestId}`,
+      method: 'POST',
+      data: {} 
+    });
+    return response;
+  } catch (error) {
+    console.error("Error canceling prescription request:", error);
+    return { success: false, message: error.message };
+  }
 },
 
 
   /**
    * Add prescription to medical records
-   * @param {Object} data - Prescription data
+   * @param {string} prescriptionId - ID of the prescription to add to medical records
    * @returns {Promise} - Promise with response data
    */
-  addPrescriptionToRecords: async (data) => {
+  addPrescriptionToRecords: async (prescriptionId) => {
     return await requestDriver({
       base: 'backend',
-      route: '/api/v1/patient/add-prescription-to-records',
+      route: `/api/v1/patients/add-prescription-to-medical-records/${prescriptionId}`,
       method: 'POST',
-      data
+      data: {}
     });
   }
 };

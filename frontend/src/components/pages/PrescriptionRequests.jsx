@@ -23,8 +23,7 @@ const PrescriptionRequests = () => {
     try {
       const response = await PatientService.getAllPrescriptionRequests();
       if (response.success) {
-        console.log(response.data);
-        setPrescriptionRequests(response.data.data || []);
+        setPrescriptionRequests((response.data.data || []).reverse());
       } else {
         setError(response.message || 'Failed to fetch prescription requests');
         uiStore?.addNotification('Failed to fetch prescription requests', 'error');
@@ -37,21 +36,18 @@ const PrescriptionRequests = () => {
     }
   };
 
-  const handleDeleteRequest = async (requestId) => {
+  const handleCancelRequest = async (requestId) => {
     setDeletingId(requestId);
     try {
-      // This is a placeholder for the actual delete API call
-      // You'll need to implement this endpoint in your backend
-      const response = await PatientService.deletePrescriptionRequest(requestId);
+      const response = await PatientService.cancelPrescriptionRequest(requestId);
       if (response.success) {
-        // Remove the deleted request from the state
-        setPrescriptionRequests(prescriptionRequests.filter(req => req.id !== requestId));
-        uiStore?.addNotification('Prescription request deleted successfully', 'success');
+        setPrescriptionRequests(prescriptionRequests.filter(req => req.reqPrescription_id !== requestId));
+        uiStore?.addNotification('Prescription request canceled successfully', 'success');
       } else {
-        uiStore?.addNotification(response.message || 'Failed to delete prescription request', 'error');
+        uiStore?.addNotification(response.message || 'Failed to cancel prescription request', 'error');
       }
     } catch (err) {
-      uiStore?.addNotification('An error occurred while deleting the prescription request', 'error');
+      uiStore?.addNotification('An error occurred while canceling the prescription request', 'error');
     } finally {
       setDeletingId(null);
     }
@@ -81,6 +77,15 @@ const PrescriptionRequests = () => {
             Rejected
           </span>
         );
+      case 'canceled':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-500 ring-1 ring-gray-400/30 dark:bg-gray-800/30 dark:text-gray-400 dark:ring-gray-500/30">
+            <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-2.293-7.293a1 1 0 011.414 0L10 11.586l.879-.879a1 1 0 111.414 1.414l-1.293 1.293a1 1 0 01-1.414 0l-1.293-1.293a1 1 0 010-1.414z" clipRule="evenodd" />
+            </svg>
+            Canceled
+          </span>
+        );
       default: // pending
         return (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-600 ring-1 ring-amber-500/20 dark:bg-amber-900/30 dark:text-amber-400 dark:ring-amber-500/30">
@@ -92,6 +97,7 @@ const PrescriptionRequests = () => {
         );
     }
   };
+
 
   if (isLoading) {
     return (
@@ -182,18 +188,20 @@ const PrescriptionRequests = () => {
                     
                     {request.status.toLowerCase() === 'pending' && (
                       <Button 
-                        onClick={() => handleDeleteRequest(request.id)}
+                        onClick={() =>{
+                          handleCancelRequest(request.reqPrescription_id)
+                        }}
                         variant="danger"
                         size="sm"
-                        disabled={deletingId === request.id}
+                        disabled={deletingId === request.reqPrescription_id}
                       >
-                        {deletingId === request.id ? (
+                        {deletingId === request.reqPrescription_id ? (
                           <>
                             <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
-                            Deleting...
+                            Canceling...
                           </>
                         ) : 'Cancel Request'}
                       </Button>
