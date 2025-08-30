@@ -15,7 +15,7 @@ import Doctors from "./pages/Doctors.jsx";
 import Hospitals from "./pages/Hospitals.jsx";
 import PatientRoutes from "./pages/patient/index";
 import DoctorRoutes from "./pages/doctor/index";
-import HospitalDashboard from "./pages/hospital/Dashboard";
+import HospitalRoutes from "./pages/hospital";
 import NotFound from "./pages/NotFound";
 import Blockchain from "./pages/Blockchain";
 
@@ -40,7 +40,7 @@ const App = observer(() => {
           <Route path="/hospitals/:id" element={<Hospitals />} />
           <Route path="/patient/*" element={<ProtectedRoute requiredRole="patient"><PatientRoutes /></ProtectedRoute>} />
           <Route path="/doctor/*" element={<ProtectedRoute requiredRole="doctor"><DoctorRoutes /></ProtectedRoute>} />
-          <Route path="/hospital/*" element={<ProtectedRoute requiredRole="hospital"><HospitalDashboard /></ProtectedRoute>} />
+          <Route path="/hospital/*" element={<ProtectedRoute requiredRole="hospital"><HospitalRoutes /></ProtectedRoute>} />
           <Route path="/" element={ <Navigate to="/dashboard" replace /> } />
           <Route path="*" element={<NotFound />} />
         </Routes>

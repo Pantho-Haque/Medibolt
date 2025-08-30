@@ -23,9 +23,11 @@ const requestDriver = async ({
     const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
     const defaultHeaders = isFormData ? {} : { 'Content-Type': 'application/json' };
     
-    // Add auth token if available
+    // Add auth token if available - ensure it has 'Bearer ' prefix
     if (token) {
-      defaultHeaders['Authorization'] = `Bearer ${token}`;
+      // Add 'Bearer ' prefix if it doesn't exist
+      const cleanToken = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+      defaultHeaders['Authorization'] = cleanToken;
     }
 
     // Make the request
@@ -34,7 +36,8 @@ const requestDriver = async ({
       url: `${baseUrls[base]}${route}`,
       data,
       params,
-      headers: { ...defaultHeaders, ...headers }
+      headers: { ...defaultHeaders, ...headers },
+      withCredentials: true
     });
 
     return {

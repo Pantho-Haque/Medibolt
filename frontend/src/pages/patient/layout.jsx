@@ -22,7 +22,7 @@ const PatientLayout = observer(({ children }) => {
     { path: '/patient/dashboard', label: 'Dashboard', icon: '🏠' },
     { path: '/patient/medical-records', label: 'Medical Records', icon: '📁' },
     { path: '/patient/prescriptions', label: 'Prescriptions', icon: '💊' },
-    { path: '/patient/diagnostics', label: 'Diagnostics Reports', icon: '🔬' },
+    // { path: '/patient/diagnostics', label: 'Diagnostics Reports', icon: '🔬' },
   ];
 
   return (
@@ -41,12 +41,12 @@ const PatientLayout = observer(({ children }) => {
               <span className="text-sm text-gray-700 dark:text-gray-300">
                 Welcome, {user?.name}
               </span>
-              <button
+              {/* <button
                 onClick={handleThemeToggle}
                 className="p-2 rounded-md text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
               >
                 {uiStore.theme === 'dark' ? '☀️' : '🌙'}
-              </button>
+              </button> */}
               <button
                 onClick={handleLogout}
                 className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-md text-sm font-medium"

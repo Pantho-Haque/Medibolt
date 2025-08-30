@@ -4,10 +4,20 @@ import { BadRequestError, ResposeNotSuccessError } from "../../utils/ErrorRespon
 
 export async function AuthorizeDoctor(req,res){
     try {
-        let userType = req.session.userInfo.type;
-        let userId = req.session.userInfo.id;
+        console.log('Session info:', req.session);
+        let userType = req.session?.userInfo?.type;
+        let userId = req.session?.userInfo?.id;
         
-        if(userType != "hospital"){
+        if(!userType || !userId) {
+            console.error('Missing user type or ID in session');
+            return res.status(401).json({
+                status: "error",
+                message: "Authentication required"
+            });
+        }
+        
+        if(userType !== "hospital"){
+            console.error('Unauthorized user type:', userType);
             return UnauthorizedError(res);
         }
 
@@ -31,8 +41,19 @@ export async function AuthorizeDoctor(req,res){
             })
         }
 
+        console.log('Doctor info:', doctorInfo);
+        console.log('User ID from session:', userId);
+        console.log('Doctor hospital ID:', doctorInfo.hospital_id);
+        
         if(doctorInfo.hospital_id != userId){
-            return UnauthorizedError(res);
+            console.error('Hospital ID mismatch:', {
+                doctorHospitalId: doctorInfo.hospital_id,
+                sessionUserId: userId
+            });
+            return res.status(403).json({
+                status: "error",
+                message: "You are not authorized to perform this action"
+            });
         }
 
         let writingResponse = await requestDriver({
