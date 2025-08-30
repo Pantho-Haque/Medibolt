@@ -40,6 +40,7 @@ const HospitalLayout = observer(({ children }) => {
               >
                 Logout
               </button>
+              <a href="/dashboard" className="rounded-md bg-primary-600 px-4 py-2 text-white shadow hover:bg-primary-700">Back to Home</a>
             </div>
           </div>
         </div>

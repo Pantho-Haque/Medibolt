@@ -38,12 +38,23 @@ const Dashboard = observer(() => {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {isLoggedIn ? (
             <div className="absolute right-4 top-4 sm:right-6 lg:right-8">
-              <button
-                onClick={() => navigate(`/${role.toLowerCase()}/dashboard`)}
-                className="inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-primary-700 shadow-sm hover:bg-primary-50"
-              >
-                Go to Dashboard
-              </button>
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => navigate(`/${role.toLowerCase()}/dashboard`)}
+                  className="inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-primary-700 shadow-sm hover:bg-primary-50"
+                >
+                  Go to Dashboard
+                </button>
+                <button
+                  onClick={() => {
+                    authStore.logout();
+                    navigate('/login');
+                  }}
+                  className="inline-flex items-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700"
+                >
+                  Logout
+                </button>
+              </div>
             </div>
           ) : (
             <div className="absolute right-4 top-4 sm:right-6 lg:right-8">
